@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Future Self v5</title>
+<style>
+  :root{
+    --bg:#070812; --bg2:#0d0f22; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.11); --text:#f4f2ff; --muted:#a7a3c7; --faint:#77739c;
+    --gold:#ffc94d; --gold2:#ff9d3c; --violet:#8b6cff; --pink:#ff5fa2; --teal:#2ee6c8; --blue:#4dc9ff;
+    --good:#3ddc97; --bad:#ff7a7a; --radius:22px;
+    --shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); min-height:100vh;
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.45;
+    background:
+      radial-gradient(720px 460px at 85% -8%, rgba(139,108,255,.34), transparent 62%),
+      radial-gradient(640px 440px at -12% 22%, rgba(255,95,162,.20), transparent 60%),
+      radial-gradient(560px 420px at 105% 78%, rgba(46,230,200,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 42%);
+    background-attachment:fixed;
+    padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 8px}
+  h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+  p{margin:0}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(77,201,255,.75);outline-offset:2px}
+  input,textarea,select{
+    width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.32);
+    border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:50px;
+  }
+  textarea{min-height:74px;resize:vertical}
+  label{font-weight:700;font-size:.95rem;display:block;margin:14px 0 7px}
+  .muted{color:var(--muted)} .small{font-size:.88rem} .tiny{font-size:.8rem;color:var(--faint)}
+  .card{
+    background:linear-gradient(160deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:14px 0;box-shadow:var(--shadow);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  .card h2{font-size:1.22rem;margin-bottom:4px}
+  .row{display:flex;align-items:center;gap:12px}
+  .spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .grow{flex:1;min-width:0}
+
+  /* Hero */
+  .hero{position:relative;overflow:hidden;padding:22px 20px 18px;
+    background:linear-gradient(150deg,rgba(139,108,255,.34),rgba(255,95,162,.16) 55%,rgba(255,201,77,.14));
+    border-color:rgba(255,255,255,.2)}
+  .hero::after{content:"";position:absolute;inset:auto -60px -110px auto;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,201,77,.42),transparent 68%);pointer-events:none}
+  .hero .principle{color:#e6e1ff;font-size:.98rem;max-width:34ch}
+  .balance-row{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
+  .token-coin{
+    width:74px;height:74px;flex:0 0 74px;border-radius:50%;display:grid;place-items:center;
+    font-size:2rem;font-weight:900;color:#5b3400;
+    background:radial-gradient(circle at 32% 28%,#fff3c4,#ffc94d 46%,#ff9d3c 78%,#e07b1f);
+    box-shadow:0 0 0 5px rgba(255,201,77,.22),0 0 34px rgba(255,170,60,.55),inset 0 -6px 12px rgba(146,74,0,.45),inset 0 5px 9px rgba(255,255,255,.65);
+    animation:coinFloat 3.6s ease-in-out infinite;
+  }
+  @keyframes coinFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+  .balance-num{font-size:4.1rem;font-weight:900;line-height:.95;letter-spacing:-.03em;
+    background:linear-gradient(180deg,#fff,#ffd97a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .balance-label{color:#e9e4ff;font-weight:700}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;position:relative;z-index:1}
+  .stat{background:rgba(5,5,18,.38);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 12px}
+  .stat b{display:block;font-size:1.45rem;line-height:1.1}
+  .stat span{color:var(--muted);font-size:.82rem;font-weight:650}
+  .bar{height:12px;border-radius:99px;background:rgba(0,0,0,.42);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+  .bar>i{display:block;height:100%;border-radius:99px;width:0;
+    background:linear-gradient(90deg,var(--teal),var(--blue),var(--violet),var(--pink));
+    transition:width .8s cubic-bezier(.2,.9,.25,1)}
+  .bar.gold>i{background:linear-gradient(90deg,var(--gold2),var(--gold),#fff0b3)}
+
+  /* Buttons and chips */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 18px;border-radius:15px;font-weight:850;min-height:50px;
+    background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;
+    box-shadow:0 10px 26px rgba(255,95,162,.32);transition:transform .15s ease,filter .15s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#4d2c00;box-shadow:0 10px 26px rgba(255,170,60,.35)}
+  .btn.teal{background:linear-gradient(135deg,#0fbfa5,var(--teal));color:#00362d;box-shadow:0 10px 26px rgba(46,230,200,.28)}
+  .btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+  .btn.danger{background:rgba(255,122,122,.14);border:1px solid rgba(255,122,122,.45);box-shadow:none;color:#ffc4c4}
+  .btn[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .btn.block{width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+  .chip{
+    padding:10px 15px;border-radius:99px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);font-weight:750;min-height:46px;transition:all .15s ease;
+  }
+  .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;color:#fff;
+    box-shadow:0 8px 20px rgba(255,95,162,.35)}
+  .chip:active{transform:scale(.96)}
+
+  /* Hydration */
+  .bottles{display:flex;gap:10px;margin:16px 0 6px}
+  .bottle{flex:1;height:104px;border-radius:16px 16px 20px 20px;position:relative;overflow:hidden;
+    border:2px solid rgba(77,201,255,.35);background:rgba(77,201,255,.06);transition:transform .15s ease}
+  .bottle::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);
+    width:26px;height:9px;border-radius:5px;background:rgba(255,255,255,.28)}
+  .bottle>i{position:absolute;left:0;right:0;bottom:0;height:0;
+    background:linear-gradient(180deg,#8fe3ff,#2fa8ff 70%,#1677d8);transition:height .65s cubic-bezier(.2,.9,.25,1)}
+  .bottle.full{border-color:rgba(143,227,255,.85);box-shadow:0 0 20px rgba(77,201,255,.4)}
+  .bottle.full>i{height:88%}
+  .bottle span{position:absolute;inset:auto 0 9px;text-align:center;font-weight:900;color:#dff4ff;text-shadow:0 1px 6px rgba(0,40,80,.7)}
+  .recent{display:flex;gap:6px;margin-top:14px}
+  .recent div{flex:1;text-align:center;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:7px 2px}
+  .recent b{display:block;font-size:1.02rem}
+  .recent span{font-size:.72rem;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+
+  /* Timer ring */
+  .ring-wrap{display:flex;align-items:center;gap:18px;margin-top:14px}
+  .ring{width:132px;height:132px;flex:0 0 132px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+  .ring .track{stroke:rgba(255,255,255,.1)}
+  .ring .prog{stroke:url(#ringGrad);transition:stroke-dashoffset .5s linear}
+  .ring-box{position:relative;width:132px;height:132px;flex:0 0 132px}
+  .ring-time{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring-time b{font-size:1.5rem;line-height:1.05}
+  .ring-time span{font-size:.78rem;color:var(--muted);font-weight:700}
+
+  /* Chores */
+  .group-title{margin:20px 2px 4px;font-size:.92rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .chore{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 15px;margin-top:9px;
+    border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.045);transition:all .2s ease}
+  .chore:active{transform:scale(.985)}
+  .chore .tick{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+    border:2px solid rgba(255,255,255,.3);font-weight:900;color:transparent;transition:all .25s ease}
+  .chore .name{font-weight:750;display:block}
+  .chore .sub{color:var(--faint);font-size:.85rem;display:block}
+  .chore .pay{margin-left:auto;flex:0 0 auto;font-weight:900;color:var(--gold);
+    background:rgba(255,201,77,.12);border:1px solid rgba(255,201,77,.35);padding:5px 11px;border-radius:99px}
+  .chore.done{opacity:.62;background:rgba(61,220,151,.07);border-color:rgba(61,220,151,.35)}
+  .chore.done .tick{background:linear-gradient(135deg,#0fbfa5,var(--good));border-color:transparent;color:#00362d;
+    animation:tickPop .45s cubic-bezier(.2,1.6,.4,1)}
+  .chore.done .name{text-decoration:line-through;text-decoration-thickness:2px}
+  @keyframes tickPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  /* Price it */
+  .vault-card{background:linear-gradient(155deg,rgba(255,201,77,.16),rgba(139,108,255,.16) 55%,rgba(255,95,162,.12));
+    border-color:rgba(255,201,77,.4)}
+  .delay-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .delay{padding:13px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.28);
+    font-weight:800;text-align:left;min-height:56px;transition:all .15s ease}
+  .delay small{display:block;color:var(--muted);font-weight:650}
+  .delay[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,201,77,.15);box-shadow:0 0 18px rgba(255,201,77,.3)}
+  .quote{border:1px solid rgba(255,201,77,.45);background:linear-gradient(150deg,rgba(255,201,77,.13),rgba(0,0,0,.25));
+    border-radius:18px;padding:16px;margin-top:12px}
+  .quote .price{font-size:2.5rem;font-weight:900;color:var(--gold);line-height:1}
+  .countdown{font-variant-numeric:tabular-nums;font-weight:850;color:var(--teal)}
+  .countdown.urgent{color:var(--bad)}
+
+  /* Rewards */
+  .reward{display:flex;gap:13px;align-items:center;padding:15px;margin-top:10px;border-radius:17px;
+    border:1px solid var(--line);background:rgba(255,255,255,.045)}
+  .reward .icon{width:50px;height:50px;flex:0 0 50px;border-radius:15px;display:grid;place-items:center;font-size:1.55rem;
+    background:linear-gradient(145deg,rgba(139,108,255,.4),rgba(255,95,162,.3));border:1px solid var(--line)}
+  .voucher{border:1.5px dashed rgba(255,201,77,.6);border-radius:18px;padding:16px;margin-top:12px;
+    background:linear-gradient(150deg,rgba(255,201,77,.14),rgba(255,95,162,.08))}
+  .voucher.used{opacity:.5;border-style:solid;border-color:var(--line)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:850;white-space:nowrap;flex:0 0 auto;
+    background:rgba(46,230,200,.15);color:var(--teal);border:1px solid rgba(46,230,200,.4)}
+  .pill.warn{background:rgba(255,122,122,.13);color:#ffb1b1;border-color:rgba(255,122,122,.45)}
+  .pill.gold{background:rgba(255,201,77,.14);color:var(--gold);border-color:rgba(255,201,77,.45)}
+  .vault-door{width:118px;height:118px;margin:14px auto;border-radius:50%;display:grid;place-items:center;
+    font-size:2.6rem;font-weight:900;color:#ffe9a8;
+    background:radial-gradient(circle at 35% 30%,#4a4f7d,#23264a 62%,#14162e);
+    border:6px solid rgba(255,201,77,.55);
+    box-shadow:0 0 0 8px rgba(255,201,77,.12),0 0 38px rgba(255,201,77,.3),inset 0 0 30px rgba(0,0,0,.6)}
+  .vault-door.open{animation:vaultOpen .8s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes vaultOpen{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.14) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+
+  /* Tabs */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:rgba(10,11,26,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-top:1px solid var(--line);
+  }
+  .tabbar-inner{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tab{padding:8px 2px 6px;border-radius:15px;color:var(--muted);font-weight:800;font-size:.86rem;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;transition:all .18s ease}
+  .tab .ticon{font-size:1.35rem;line-height:1}
+  .tab[aria-selected="true"]{color:#fff;background:linear-gradient(145deg,rgba(139,108,255,.5),rgba(255,95,162,.4));
+    box-shadow:0 8px 20px rgba(139,108,255,.35)}
+  .panel{display:none;animation:panelIn .32s ease}
+  .panel.active{display:block}
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* Overlay, toast, particles */
+  .overlay{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;
+    background:rgba(4,4,14,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .overlay.show{display:grid}
+  .reveal{width:min(420px,100%);text-align:center;padding:30px 22px;border-radius:28px;
+    background:linear-gradient(160deg,#262a55,#151733);border:1px solid rgba(255,201,77,.5);
+    box-shadow:0 0 60px rgba(255,201,77,.3),var(--shadow);animation:panelIn .3s ease}
+  .slot{font-size:6rem;font-weight:900;line-height:1;color:var(--gold);
+    text-shadow:0 0 34px rgba(255,201,77,.65);font-variant-numeric:tabular-nums}
+  .slot.spinning{animation:slotShake .09s linear infinite}
+  @keyframes slotShake{0%{transform:translateY(-3px)}50%{transform:translateY(3px)}100%{transform:translateY(-3px)}}
+  .toast{position:fixed;left:50%;bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:70;max-width:min(92vw,480px);text-align:center;
+    background:rgba(22,24,52,.96);border:1px solid rgba(255,201,77,.5);color:var(--text);
+    padding:13px 18px;border-radius:16px;font-weight:750;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:all .3s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .particle{position:fixed;z-index:80;pointer-events:none;border-radius:50%;display:grid;place-items:center;
+    font-weight:900;color:#5b3400;background:radial-gradient(circle at 32% 28%,#fff3c4,#ffc94d 55%,#ff9d3c);
+    box-shadow:0 0 14px rgba(255,180,70,.8)}
+  .log-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .log-item:last-child{border-bottom:0}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .switch-row:last-child{border-bottom:0}
+  .switch{position:relative;width:60px;height:36px;flex:0 0 60px}
+  .switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;min-height:36px}
+  .switch i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.16);transition:background .2s ease;pointer-events:none}
+  .switch i::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
+    background:#fff;transition:transform .2s ease}
+  .switch input:checked + i{background:linear-gradient(135deg,var(--violet),var(--pink))}
+  .switch input:checked + i::after{transform:translateX(24px)}
+  .switch input:focus-visible + i{outline:3px solid rgba(77,201,255,.75);outline-offset:2px}
+  .empty{text-align:center;color:var(--muted);padding:16px 8px}
+  .q-row{margin-top:16px}
+  .q-row p{font-weight:750;margin-bottom:8px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .seg button{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-weight:800;min-height:52px}
+  .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;color:#fff}
+  @media (max-width:420px){
+    .balance-num{font-size:3.4rem}
+    .token-coin{width:62px;height:62px;flex-basis:62px;font-size:1.7rem}
+    .ring-box,.ring{width:112px;height:112px;flex-basis:112px}
+    .stat b{font-size:1.25rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- TODAY -->
+  <section class="panel active" id="panel-today" aria-label="Today">
+    <div class="card hero">
+      <p class="principle">Tokens, not coins. It is not money. A token is proof you pushed past the stubborn laziness.</p>
+      <div class="balance-row">
+        <div class="token-coin" aria-hidden="true">T</div>
+        <div>
+          <div class="balance-num" id="balanceNum">0</div>
+          <div class="balance-label">tokens in the bank</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><b id="weeklyNum">0</b><span>this week</span></div>
+        <div class="stat"><b id="streakNum">0</b><span>day streak</span></div>
+        <div class="stat"><b id="todayNum">0</b><span>earned today</span></div>
+      </div>
+      <div style="margin-top:16px;position:relative;z-index:1">
+        <div class="spread small" style="margin-bottom:7px">
+          <span style="font-weight:800">Energy drink gate</span>
+          <span class="muted" id="gateText">0 of 15 tokens this week</span>
+        </div>
+        <div class="bar gold"><i id="gateBar"></i></div>
+        <p class="tiny" style="margin-top:7px" id="gateNote">Reach 15 tokens between Monday and Sunday to unlock one energy drink. Maximum one per week, and it expires on Sunday night.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="spread">
+        <div>
+          <h2>Hydration, in parts</h2>
+          <p class="muted small">Four bottles across the day. The token only lands on the fourth. Three is nearly, and nearly earns nothing.</p>
+        </div>
+        <span class="pill gold" id="hydroPill">0 of 4</span>
+      </div>
+      <div class="bottles" id="bottles" aria-label="Bottles of water today"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn teal grow" id="bottleBtn" type="button">Finished a bottle</button>
+        <button class="btn ghost" id="bottleUndo" type="button">Undo</button>
+      </div>
+      <div class="recent" id="hydroRecent" aria-label="Recent hydration days"></div>
+    </div>
+
+    <div class="card">
+      <div class="spread">
+        <div>
+          <h2>An hour for yourself</h2>
+          <p class="muted small">Long enough for a show or a game. Chosen on purpose, not doomscrolling, not AI. Token when the hour finishes, not when it starts.</p>
+        </div>
+        <span class="pill" id="hourPill">1 token</span>
+      </div>
+      <div class="chips" id="hourChoices" role="group" aria-label="What will you do"></div>
+      <div class="ring-wrap">
+        <div class="ring-box">
+          <svg class="ring" viewBox="0 0 132 132" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2ee6c8"></stop>
+                <stop offset="55%" stop-color="#8b6cff"></stop>
+                <stop offset="100%" stop-color="#ff5fa2"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="66" cy="66" r="58"></circle>
+            <circle class="prog" id="hourRing" cx="66" cy="66" r="58"></circle>
+          </svg>
+          <div class="ring-time"><b id="hourTime">60:00</b><span id="hourState">ready when you are</span></div>
+        </div>
+        <div class="grow">
+          <label for="hourMode" style="margin-top:0">Timer length</label>
+          <select id="hourMode">
+            <option value="3600">Real hour, 60 minutes</option>
+            <option value="10">Demo test speed, 10 seconds</option>
+          </select>
+          <button class="btn block" id="hourBtn" type="button" style="margin-top:12px">Start the hour</button>
+          <button class="btn ghost block" id="hourReset" type="button" style="margin-top:9px">Stop and reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Token-worthy list</h2>
+      <p class="muted small">Only things you have to motivate yourself to do. Nothing you would do anyway earns a token here.</p>
+      <div id="choreList"></div>
+    </div>
+  </section>
+
+  <!-- PRICE IT -->
+  <section class="panel" id="panel-price" aria-label="Price it">
+    <div class="card vault-card">
+      <h2 style="font-size:1.5rem">How many tokens if I do this</h2>
+      <p class="muted">The longer you have been putting it off, the more it is worth. Price it, and there is no excuse left to procrastinate on anything.</p>
+      <label for="quoteTask">The task you keep avoiding</label>
+      <input id="quoteTask" type="text" placeholder="Ring the dentist, sort that drawer, reply to that message" autocomplete="off">
+      <label for="quoteDone">What done actually means</label>
+      <textarea id="quoteDone" placeholder="Be specific, so done cannot quietly shrink later. Booked, paid, sent, finished."></textarea>
+      <label>How long have you been putting it off</label>
+      <div class="delay-grid" id="delayGrid" role="group" aria-label="How long putting it off"></div>
+      <button class="btn gold block" id="quoteBtn" type="button" style="margin-top:18px;font-size:1.08rem">Price it</button>
+      <p class="tiny" style="margin-top:10px">The price locks for 48 hours. Let it expire and the same task is worth one token less next time you ask.</p>
+    </div>
+
+    <div class="card">
+      <h2>Live quotes</h2>
+      <p class="muted small">One active quote per task. Do it inside the window and claim the tokens.</p>
+      <div id="quoteList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Already did something</h2>
+      <p class="muted small">Put it in and the app decides whether it was token-worthy. Sometimes the answer is no, and that no is what makes the yes mean something.</p>
+      <label for="decisionTask">What did you do</label>
+      <input id="decisionTask" type="text" placeholder="Went for a walk instead of scrolling" autocomplete="off">
+      <div class="q-row">
+        <p>Would you have done it anyway, without thinking</p>
+        <div class="seg" data-q="anyway">
+          <button type="button" data-v="yes" aria-pressed="false">Yes, anyway</button>
+          <button type="button" data-v="no" aria-pressed="false">No, it took effort</button>
+        </div>
+      </div>
+      <div class="q-row">
+        <p>Did you nearly skip it or put it off</p>
+        <div class="seg" data-q="nearly">
+          <button type="button" data-v="yes" aria-pressed="false">Yes, nearly skipped</button>
+          <button type="button" data-v="no" aria-pressed="false">No, it was easy</button>
+        </div>
+      </div>
+      <div class="q-row">
+        <p>Did it help future you, your health, or someone else</p>
+        <div class="seg" data-q="helped">
+          <button type="button" data-v="yes" aria-pressed="false">Yes, it helped</button>
+          <button type="button" data-v="no" aria-pressed="false">Not really</button>
+        </div>
+      </div>
+      <button class="btn block" id="decisionBtn" type="button" style="margin-top:18px">Ask for a verdict</button>
+      <p class="tiny" style="margin-top:10px" id="decisionCap"></p>
+      <div id="decisionResult"></div>
+    </div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="panel" id="panel-rewards" aria-label="Rewards">
+    <div class="card">
+      <div class="spread">
+        <div>
+          <h2>Mystery vault</h2>
+          <p class="muted small">Earn 3 tokens in a day and the vault opens once. A mini-treat, chosen for you.</p>
+        </div>
+        <span class="pill gold" id="vaultPill">0 of 3 today</span>
+      </div>
+      <div class="vault-door" id="vaultDoor" aria-hidden="true">?</div>
+      <div id="vaultBody"></div>
+    </div>
+
+    <div class="card">
+      <div class="spread">
+        <div>
+          <h2>Rewards shop</h2>
+          <p class="muted small">Spend tokens on things you actually want. Vouchers expire, so use them while they mean something.</p>
+        </div>
+        <span class="pill gold" id="shopBalance">0 tokens</span>
+      </div>
+      <div id="rewardList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your vouchers</h2>
+      <p class="muted small">Tap used when you have cashed one in.</p>
+      <div id="voucherList"></div>
+    </div>
+  </section>
+
+  <!-- FUTURE -->
+  <section class="panel" id="panel-future" aria-label="Future">
+    <div class="card">
+      <p class="tiny" style="letter-spacing:.09em;text-transform:uppercase;font-weight:850">Future goal</p>
+      <h2 style="font-size:1.55rem;margin-top:5px">Finish a poem you are proud of</h2>
+      <p class="muted small" style="margin:6px 0 14px">Every token you earn moves this a little. Small proof, stacked up, is how future you gets built.</p>
+      <div class="bar"><i id="goalBar"></i></div>
+      <div class="spread small" style="margin-top:9px">
+        <span class="muted" id="goalText">0 of 100 token steps</span>
+        <b id="goalPct">0%</b>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><b id="totalEarned">0</b><span>tokens earned all time</span></div>
+        <div class="stat"><b id="futureStreak">0</b><span>day streak</span></div>
+        <div class="stat"><b id="futureWeekly">0</b><span>earned this week</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent proof</h2>
+      <p class="muted small">Your own evidence, not generic tips.</p>
+      <div id="logList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="switch-row">
+        <div><b>Sound</b><p class="muted small">Little token chimes, made on the device.</p></div>
+        <label class="switch"><input type="checkbox" id="setSound" aria-label="Sound on or off"><i></i></label>
+      </div>
+      <div class="switch-row">
+        <div><b>Haptics</b><p class="muted small">A buzz when tokens land, where the phone allows it.</p></div>
+        <label class="switch"><input type="checkbox" id="setHaptics" aria-label="Haptics on or off"><i></i></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted small">Everything lives on this device. Export a backup before you swap phones or clear browser data.</p>
+      <button class="btn block" id="exportBtn" type="button" style="margin-top:14px">Export backup JSON</button>
+      <label for="importFile">Import a backup file</label>
+      <input id="importFile" type="file" accept="application/json,.json">
+      <label for="importText">Or paste backup JSON</label>
+      <textarea id="importText" placeholder="Paste the exported JSON here"></textarea>
+      <button class="btn ghost block" id="importBtn" type="button" style="margin-top:12px">Import pasted backup</button>
+      <button class="btn danger block" id="resetBtn" type="button" style="margin-top:22px">Reset everything</button>
+      <p class="tiny" style="margin-top:9px">Reset wipes tokens, quotes, vouchers and history on this device. Export first if you might want it back.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <div class="tabbar-inner" role="tablist">
+    <button class="tab" type="button" role="tab" data-tab="today" aria-selected="true"><span class="ticon" aria-hidden="true">◉</span>Today</button>
+    <button class="tab" type="button" role="tab" data-tab="price" aria-selected="false"><span class="ticon" aria-hidden="true">◆</span>Price It</button>
+    <button class="tab" type="button" role="tab" data-tab="rewards" aria-selected="false"><span class="ticon" aria-hidden="true">✦</span>Rewards</button>
+    <button class="tab" type="button" role="tab" data-tab="future" aria-selected="false"><span class="ticon" aria-hidden="true">➤</span>Future</button>
+  </div>
+</nav>
+
+<div class="overlay" id="revealOverlay" role="dialog" aria-modal="true" aria-label="Token price reveal">
+  <div class="reveal">
+    <p class="muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem">The vault has priced it</p>
+    <div class="slot" id="slotNum">?</div>
+    <p id="revealText" style="font-weight:800;font-size:1.1rem">Pricing your avoidance</p>
+    <p class="muted small" id="revealSub" style="margin-top:6px"></p>
+    <button class="btn gold block" id="revealClose" type="button" style="margin-top:20px" disabled>Lock it in</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var STORE_KEY = "futureSelfV5";
+
+/* ---------- date helpers, all local time ---------- */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function dateKey(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function parseKey(k){ var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n){ var c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + n); return c; }
+function mondayKey(d){
+  var c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var shift = (c.getDay() + 6) % 7;
+  c.setDate(c.getDate() - shift);
+  return dateKey(c);
+}
+function monthKey(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+function sundayEnd(){
+  var mon = parseKey(mondayKey(new Date()));
+  var sun = addDays(mon, 6);
+  return new Date(sun.getFullYear(), sun.getMonth(), sun.getDate(), 23, 59, 59).getTime();
+}
+function fmtWhen(ts){
+  var d = new Date(ts);
+  var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return days[d.getDay()] + " " + d.getDate() + " " + months[d.getMonth()] + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function fmtCountdown(ms){
+  if (ms <= 0) return "expired";
+  var s = Math.floor(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h left";
+  return h + "h " + pad(m) + "m " + pad(sec) + "s left";
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function normTask(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+
+/* ---------- catalogue ---------- */
+var CHORES = [
+  {id:"breakfast", period:"daily", tokens:1, name:"Breakfast made the night before", sub:"Future you wakes up already winning"},
+  {id:"gymbag", period:"daily", tokens:1, name:"Gym bag ready", sub:"Packed and by the door, no morning hunt"},
+  {id:"workbag", period:"daily", tokens:1, name:"Work bag ready", sub:"Everything in, ready to grab and go"},
+  {id:"healthy", period:"daily", tokens:1, name:"Healthy meal chosen", sub:"The decent option, picked on purpose"},
+  {id:"sweets", period:"daily", tokens:1, name:"Sweets portion stopped at", sub:"Enjoyed some, stopped where you said you would"},
+  {id:"exercise", period:"daily", tokens:1, name:"Exercise done", sub:"Karate, football, a proper walk, whatever counts"},
+  {id:"shopping", period:"weekly", tokens:2, name:"Shopping trip done", sub:"Went instead of putting it off again"},
+  {id:"fridge", period:"weekly", tokens:2, name:"Fridge clearout and meals decided", sub:"Ingredients checked, the week of meals sorted"},
+  {id:"newmusic", period:"weekly", tokens:1, name:"Found and listened to new music", sub:"Something new, actually listened to"},
+  {id:"presentidea", period:"weekly", tokens:1, name:"Present idea banked", sub:"Christmas or birthday idea, thought of in time"},
+  {id:"presentbought", period:"weekly", tokens:1, name:"Present bought", sub:"Ordered or picked up, not left to panic week"},
+  {id:"presentwrapped", period:"weekly", tokens:2, name:"Present wrapped", sub:"The extra token stage. Wrapped and ready"},
+  {id:"finishbook", period:"weekly", tokens:2, name:"Finished a book", sub:"Last page reached, however long it took"},
+  {id:"birthdaycard", period:"monthly", tokens:1, name:"Birthday card sent in time", sub:"Posted early enough to actually arrive"},
+  {id:"bedsheets", period:"monthly", tokens:2, name:"Bed sheets washed", sub:"Monthly. Weekly would be madness"}
+];
+var PERIOD_LABEL = {daily:"Daily, resets at midnight", weekly:"Weekly, resets on Monday", monthly:"Monthly, resets on the first"};
+var DELAYS = [
+  {id:"today", label:"Since today", sub:"Only just started avoiding it", tokens:1},
+  {id:"fewdays", label:"A few days", sub:"It has been nagging at you", tokens:1},
+  {id:"week1", label:"One week", sub:"A full week of not doing it", tokens:2},
+  {id:"week2", label:"Two weeks", sub:"Properly overdue now", tokens:2},
+  {id:"week3", label:"Three weeks", sub:"It has moved in rent free", tokens:3},
+  {id:"month", label:"More than a month", sub:"The cap. It cannot get pricier", tokens:4}
+];
+var REWARDS = [
+  {id:"film", icon:"🎬", name:"Pick the film with the wifey", sub:"Your choice, no negotiation", price:8, days:14},
+  {id:"noadmin", icon:"🌙", name:"No-admin evening", sub:"Nothing practical after tea", price:15, days:21},
+  {id:"meerkat", icon:"🍿", name:"Meerkat Movies trip", sub:"Cinema, done properly", price:20, days:30},
+  {id:"bookshop", icon:"📚", name:"Secondhand bookshop trip", sub:"A proper browse, guilt free", price:25, days:30},
+  {id:"suno", icon:"🎵", name:"Suno song hour", sub:"An hour making music", price:12, days:21},
+  {id:"notebook", icon:"📓", name:"New notebook", sub:"Fresh pages, fresh start", price:30, days:45},
+  {id:"book", icon:"📖", name:"A book", sub:"Bought because you earned it", price:35, days:45},
+  {id:"takeaway", icon:"🍔", name:"Guilt-free takeaway", sub:"Ordered, enjoyed, no spiral", price:40, days:30}
+];
+var VAULT_TREATS = [
+  "Make your favourite drink and sit down properly with it",
+  "Twenty minutes of guilt-free gaming",
+  "Pick a snack you like and enjoy it slowly",
+  "Fifteen minute lie-in or early night, your call",
+  "Play a favourite song loud, all the way through",
+  "A long shower or bath with nowhere to rush to",
+  "Ten minutes outside with no phone in your hand",
+  "Read a chapter of something purely for pleasure"
+];
+var HOUR_CHOICES = ["A show","A game","A book","Music","Something else, not AI"];
+
+/* ---------- state ---------- */
+function defaultState(){
+  return {
+    balance:0, totalEarned:0, goalSteps:0,
+    weekly:{week:mondayKey(new Date()), earned:0},
+    daily:{date:todayKey(), earned:0},
+    streak:{lastDate:"", count:0},
+    hydration:{date:todayKey(), count:0, claimed:false, history:{}},
+    hour:{date:todayKey(), choice:"A show", mode:3600, status:"idle", endsAt:0, duration:3600},
+    chores:{},
+    quotes:[], penalties:{},
+    vouchers:[],
+    energyGate:{week:"", issued:false},
+    vault:{date:todayKey(), opened:false, treat:""},
+    decision:{date:todayKey(), claims:0, tokens:0},
+    settings:{sound:true, haptics:true},
+    log:[]
+  };
+}
+var state = loadState();
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    var base = defaultState();
+    for (var k in base){
+      if (parsed[k] === undefined) parsed[k] = base[k];
+      else if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k])){
+        for (var k2 in base[k]) if (parsed[k][k2] === undefined) parsed[k][k2] = base[k][k2];
+      }
+    }
+    return parsed;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* Roll everything over when the day or week changes */
+function rollover(){
+  var t = todayKey(), wk = mondayKey(new Date());
+  if (state.weekly.week !== wk){ state.weekly = {week:wk, earned:0}; }
+  if (state.daily.date !== t){ state.daily = {date:t, earned:0}; }
+  if (state.hydration.date !== t){
+    state.hydration.history[state.hydration.date] = state.hydration.count;
+    state.hydration = {date:t, count:0, claimed:false, history:state.hydration.history};
+  }
+  state.hydration.history[t] = state.hydration.count;
+  if (state.hour.date !== t){
+    state.hour = {date:t, choice:state.hour.choice || "A show", mode:state.hour.mode || 3600, status:"idle", endsAt:0, duration:state.hour.mode || 3600};
+  }
+  if (state.vault.date !== t){ state.vault = {date:t, opened:false, treat:""}; }
+  if (state.decision.date !== t){ state.decision = {date:t, claims:0, tokens:0}; }
+  expireQuotes();
+}
+function expireQuotes(){
+  var now = Date.now(), changed = false;
+  state.quotes.forEach(function(q){
+    if (q.status === "active" && now >= q.expiresAt){
+      q.status = "expired";
+      var key = normTask(q.task);
+      state.penalties[key] = (state.penalties[key] || 0) + 1;
+      changed = true;
+      toast("A quote expired. That task is worth one token less next time you price it.");
+    }
+  });
+  if (changed) save();
+}
+function effectiveStreak(){
+  if (!state.streak.lastDate) return 0;
+  var t = todayKey(), y = dateKey(addDays(new Date(), -1));
+  if (state.streak.lastDate === t || state.streak.lastDate === y) return state.streak.count;
+  return 0;
+}
+
+/* ---------- feedback: sound, haptics, toast, burst ---------- */
+var audioCtx = null;
+function beep(freq, delay, dur){
+  if (!state.settings.sound) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.18));
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + (dur || 0.18) + 0.05);
+  }catch(e){}
+}
+function chime(big){
+  beep(880, 0); beep(1174, 0.09); beep(1568, 0.18, 0.28);
+  if (big){ beep(2093, 0.3, 0.4); beep(2637, 0.42, 0.45); }
+}
+function buzz(pattern){
+  if (!state.settings.haptics) return;
+  try{ if (navigator.vibrate) navigator.vibrate(pattern || 35); }catch(e){}
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
+}
+function reducedMotion(){
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function tokenBurst(big){
+  if (reducedMotion()) return;
+  var n = big ? 34 : 16;
+  var cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+  for (var i = 0; i < n; i++){
+    (function(){
+      var p = document.createElement("div");
+      var size = 16 + Math.random() * 22;
+      p.className = "particle";
+      p.textContent = "T";
+      p.style.width = size + "px"; p.style.height = size + "px";
+      p.style.fontSize = Math.round(size * 0.55) + "px";
+      p.style.left = cx + "px"; p.style.top = cy + "px";
+      document.body.appendChild(p);
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 90 + Math.random() * (big ? 260 : 160);
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 90;
+      var spin = (Math.random() * 540 - 270);
+      var anim = p.animate([
+        {transform:"translate(-50%,-50%) rotate(0deg) scale(1)", opacity:1},
+        {transform:"translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + 190) + "px)) rotate(" + spin + "deg) scale(.7)", opacity:0}
+      ], {duration:950 + Math.random() * 550, easing:"cubic-bezier(.15,.8,.35,1)"});
+      anim.onfinish = function(){ p.remove(); };
+    })();
+  }
+}
+
+/* ---------- earning and spending ---------- */
+var shownBalance = null;
+function animateBalance(){
+  var el = document.getElementById("balanceNum");
+  var target = state.balance;
+  if (shownBalance === null || reducedMotion()){ el.textContent = target; shownBalance = target; return; }
+  var from = shownBalance, start = performance.now(), dur = 650;
+  function step(now){
+    var p = Math.min(1, (now - start) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (target - from) * eased);
+    if (p < 1) requestAnimationFrame(step); else shownBalance = target;
+  }
+  requestAnimationFrame(step);
+}
+function earn(n, source, big){
+  rollover();
+  state.balance += n;
+  state.totalEarned += n;
+  state.weekly.earned += n;
+  state.daily.earned += n;
+  state.goalSteps = Math.min(100, state.goalSteps + n);
+  var t = todayKey(), y = dateKey(addDays(new Date(), -1));
+  if (state.streak.lastDate === t){ /* same day, streak stands */ }
+  else if (state.streak.lastDate === y){ state.streak.count += 1; state.streak.lastDate = t; }
+  else { state.streak.count = 1; state.streak.lastDate = t; }
+  state.log.unshift({text:source, tokens:n, at:Date.now()});
+  state.log = state.log.slice(0, 40);
+  var gateJustUnlocked = false;
+  if (state.weekly.earned >= 15 && !(state.energyGate.week === state.weekly.week && state.energyGate.issued)){
+    state.energyGate = {week:state.weekly.week, issued:true};
+    state.vouchers.unshift({
+      id:"v" + Date.now(), name:"Energy drink", sub:"Weekly gate reward. One this week, earned properly.",
+      createdAt:Date.now(), expiresAt:sundayEnd(), used:false, source:"gate"
+    });
+    gateJustUnlocked = true;
+  }
+  save();
+  render();
+  chime(big || n >= 3);
+  buzz(big ? [40, 60, 40, 60, 90] : 40);
+  tokenBurst(big || n >= 3);
+  toast("+" + n + (n === 1 ? " token. " : " tokens. ") + source);
+  if (gateJustUnlocked){
+    setTimeout(function(){ toast("Energy drink gate unlocked. Your voucher is in Rewards, and it expires Sunday night."); }, 900);
+  }
+}
+
+/* ---------- render ---------- */
+function periodKey(period){
+  var now = new Date();
+  if (period === "daily") return todayKey();
+  if (period === "weekly") return mondayKey(now);
+  return monthKey(now);
+}
+function render(){
+  rollover();
+  animateBalance();
+  document.getElementById("weeklyNum").textContent = state.weekly.earned;
+  document.getElementById("streakNum").textContent = effectiveStreak();
+  document.getElementById("todayNum").textContent = state.daily.earned;
+  var gateDone = state.energyGate.week === state.weekly.week && state.energyGate.issued;
+  document.getElementById("gateText").textContent = Math.min(15, state.weekly.earned) + " of 15 tokens this week";
+  document.getElementById("gateBar").style.width = Math.min(100, state.weekly.earned / 15 * 100) + "%";
+  document.getElementById("gateNote").textContent = gateDone
+    ? "Gate unlocked for this week. The energy drink voucher is in Rewards and expires Sunday night."
+    : "Reach 15 tokens between Monday and Sunday to unlock one energy drink. Maximum one per week, and it expires on Sunday night.";
+  renderHydration();
+  renderHour();
+  renderChores();
+  renderQuotes();
+  renderDecisionCap();
+  renderVault();
+  renderRewards();
+  renderVouchers();
+  renderFuture();
+}
+function renderHydration(){
+  var h = state.hydration;
+  document.getElementById("hydroPill").textContent = h.count + " of 4" + (h.claimed ? ", token banked" : "");
+  var html = "";
+  for (var i = 0; i < 4; i++){
+    html += '<div class="bottle' + (i < h.count ? " full" : "") + '"><i></i><span>' + (i + 1) + "</span></div>";
+  }
+  document.getElementById("bottles").innerHTML = html;
+  var btn = document.getElementById("bottleBtn");
+  btn.disabled = h.count >= 4;
+  btn.textContent = h.count >= 4 ? "Four bottles done, token banked" : "Finished a bottle (" + (h.count + 1) + " of 4)";
+  document.getElementById("bottleUndo").disabled = h.count <= 0 || h.claimed;
+  var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var recent = "";
+  for (var d = 6; d >= 0; d--){
+    var day = addDays(new Date(), -d), key = dateKey(day);
+    var count = key === todayKey() ? h.count : (h.history[key] || 0);
+    recent += "<div><b>" + count + "/4</b><span>" + (d === 0 ? "Today" : days[day.getDay()]) + "</span></div>";
+  }
+  document.getElementById("hydroRecent").innerHTML = recent;
+}
+var CIRC = 2 * Math.PI * 58;
+function renderHour(){
+  var hr = state.hour;
+  var choices = "";
+  HOUR_CHOICES.forEach(function(c){
+    choices += '<button type="button" class="chip" data-choice="' + esc(c) + '" aria-pressed="' + (hr.choice === c) + '">' + esc(c) + "</button>";
+  });
+  document.getElementById("hourChoices").innerHTML = choices;
+  document.getElementById("hourMode").value = String(hr.mode);
+  var pill = document.getElementById("hourPill");
+  var btn = document.getElementById("hourBtn");
+  var reset = document.getElementById("hourReset");
+  var stateEl = document.getElementById("hourState");
+  if (hr.status === "claimed"){
+    pill.textContent = "Token banked today";
+    btn.disabled = true; btn.textContent = "Hour done, token banked";
+    reset.disabled = true;
+    stateEl.textContent = "done for today";
+  } else if (hr.status === "finished"){
+    pill.textContent = "Ready to claim";
+    btn.disabled = false; btn.textContent = "Claim your token";
+    reset.disabled = false;
+    stateEl.textContent = "hour complete";
+  } else if (hr.status === "running"){
+    pill.textContent = "In progress";
+    btn.disabled = true; btn.textContent = "Enjoy it, no doomscrolling";
+    reset.disabled = false;
+    stateEl.textContent = hr.choice.toLowerCase() + ", in progress";
+  } else {
+    pill.textContent = "1 token";
+    btn.disabled = false; btn.textContent = "Start the hour";
+    reset.disabled = true;
+    stateEl.textContent = "ready when you are";
+  }
+  updateHourClock();
+}
+function updateHourClock(){
+  var hr = state.hour;
+  var total = hr.duration || hr.mode || 3600;
+  var remain = total, frac = 0;
+  if (hr.status === "running"){
+    remain = Math.max(0, Math.ceil((hr.endsAt - Date.now()) / 1000));
+    frac = total > 0 ? 1 - remain / total : 0;
+    if (remain <= 0){
+      hr.status = "finished";
+      save(); renderHour();
+      chime(true); buzz([60, 80, 60]);
+      toast("Your hour is complete. Claim your token on the Today tab.");
+      return;
+    }
+  } else if (hr.status === "finished" || hr.status === "claimed"){
+    remain = 0; frac = 1;
+  }
+  var m = Math.floor(remain / 60), s = remain % 60;
+  document.getElementById("hourTime").textContent = pad(m) + ":" + pad(s);
+  var ring = document.getElementById("hourRing");
+  ring.style.strokeDasharray = CIRC;
+  ring.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, frac)));
+}
+function renderChores(){
+  var html = "", lastPeriod = "";
+  CHORES.forEach(function(c){
+    if (c.period !== lastPeriod){
+      html += '<p class="group-title">' + PERIOD_LABEL[c.period] + "</p>";
+      lastPeriod = c.period;
+    }
+    var done = state.chores[c.id] === periodKey(c.period);
+    html += '<button type="button" class="chore' + (done ? " done" : "") + '" data-chore="' + c.id + '" ' +
+      (done ? "disabled" : "") + ' aria-label="' + esc(c.name) + (done ? ", done for this period" : ", claim " + c.tokens + " tokens") + '">' +
+      '<span class="tick" aria-hidden="true">✓</span>' +
+      '<span class="grow"><span class="name">' + esc(c.name) + '</span><span class="sub">' + esc(c.sub) + "</span></span>" +
+      '<span class="pay">+' + c.tokens + "</span></button>";
+  });
+  document.getElementById("choreList").innerHTML = html;
+}
+function renderQuotes(){
+  var active = state.quotes.filter(function(q){ return q.status === "active"; });
+  var past = state.quotes.filter(function(q){ return q.status !== "active"; }).slice(0, 4);
+  var html = "";
+  if (!active.length && !past.length){
+    html = '<p class="empty">No quotes yet. Price the thing you keep avoiding and watch it become the most valuable job on the list.</p>';
+  }
+  active.forEach(function(q){
+    var ms = q.expiresAt - Date.now();
+    html += '<div class="quote">' +
+      '<div class="spread"><div class="grow"><b style="font-size:1.12rem">' + esc(q.task) + '</b>' +
+      '<p class="muted small">Done means: ' + esc(q.done) + "</p></div>" +
+      '<div style="text-align:center"><div class="price">' + q.price + '</div><div class="tiny" style="font-weight:850">TOKENS</div></div></div>' +
+      '<div class="spread" style="margin-top:12px"><span class="countdown' + (ms < 6 * 3600 * 1000 ? " urgent" : "") +
+      '" data-countdown="' + q.expiresAt + '">' + fmtCountdown(ms) + "</span>" +
+      '<span class="tiny">expires ' + fmtWhen(q.expiresAt) + "</span></div>" +
+      '<button type="button" class="btn gold block" data-claim-quote="' + q.id + '" style="margin-top:13px">Done it, claim ' +
+      q.price + (q.price === 1 ? " token" : " tokens") + "</button></div>";
+  });
+  past.forEach(function(q){
+    html += '<div class="log-item"><span class="grow"><b>' + esc(q.task) + '</b> <span class="muted small">' +
+      (q.status === "claimed" ? "claimed" : "expired, worth less next time") + '</span></span>' +
+      '<span class="pill ' + (q.status === "claimed" ? "" : "warn") + '">' + q.price + " tokens</span></div>";
+  });
+  document.getElementById("quoteList").innerHTML = html;
+}
+function renderDecisionCap(){
+  var d = state.decision;
+  document.getElementById("decisionCap").textContent =
+    "Anti-farming cap: up to 3 verdicts and 4 tokens a day from this. Used today: " + d.claims + " verdicts, " + d.tokens + " tokens.";
+  document.getElementById("decisionBtn").disabled = d.claims >= 3 || d.tokens >= 4;
+}
+function renderVault(){
+  var earned = state.daily.earned, v = state.vault;
+  document.getElementById("vaultPill").textContent = Math.min(3, earned) + " of 3 today";
+  var door = document.getElementById("vaultDoor");
+  var body = document.getElementById("vaultBody");
+  if (v.opened){
+    door.textContent = "✦";
+    body.innerHTML = '<p style="text-align:center;font-weight:800;font-size:1.08rem">' + esc(v.treat) + "</p>" +
+      '<p class="muted small" style="text-align:center;margin-top:5px">Vault treat for today. A fresh one can unlock tomorrow.</p>';
+  } else if (earned >= 3){
+    door.textContent = "?";
+    body.innerHTML = '<button type="button" class="btn gold block" id="vaultBtn">Open the mystery vault</button>';
+    document.getElementById("vaultBtn").addEventListener("click", openVault);
+  } else {
+    door.textContent = "🔒";
+    body.innerHTML = '<p class="muted" style="text-align:center">Earn ' + (3 - earned) + " more " +
+      (3 - earned === 1 ? "token" : "tokens") + " today and the vault opens.</p>";
+  }
+}
+function renderRewards(){
+  document.getElementById("shopBalance").textContent = state.balance + (state.balance === 1 ? " token" : " tokens");
+  var html = '<div class="reward"><div class="icon" aria-hidden="true">⚡</div><div class="grow">' +
+    "<b>Energy drink</b><p class=\"muted small\">Weekly gate, not bought. Earn 15 tokens Monday to Sunday and one voucher unlocks, expiring Sunday night.</p></div>" +
+    '<span class="pill gold">' + Math.min(15, state.weekly.earned) + "/15</span></div>";
+  REWARDS.forEach(function(r){
+    var afford = state.balance >= r.price;
+    html += '<div class="reward"><div class="icon" aria-hidden="true">' + r.icon + '</div><div class="grow">' +
+      "<b>" + esc(r.name) + '</b><p class="muted small">' + esc(r.sub) + ". Voucher lasts " + r.days + " days.</p></div>" +
+      '<button type="button" class="btn ' + (afford ? "gold" : "ghost") + '" data-reward="' + r.id + '" ' +
+      (afford ? "" : "disabled") + ">" + r.price + " tokens</button></div>";
+  });
+  document.getElementById("rewardList").innerHTML = html;
+}
+function renderVouchers(){
+  var now = Date.now();
+  var html = "";
+  if (!state.vouchers.length){
+    html = '<p class="empty">No vouchers yet. Earn tokens, spend them on something you actually want, and it will land here.</p>';
+  }
+  state.vouchers.forEach(function(v){
+    var expired = !v.used && now > v.expiresAt;
+    html += '<div class="voucher' + (v.used || expired ? " used" : "") + '">' +
+      '<div class="spread"><div class="grow"><b style="font-size:1.12rem">' + esc(v.name) + "</b>" +
+      '<p class="muted small">' + esc(v.sub || "") + "</p></div>" +
+      (v.used ? '<span class="pill">Used</span>' : expired ? '<span class="pill warn">Expired</span>' : '<span class="pill gold">Ready</span>') +
+      "</div>" +
+      '<div class="spread" style="margin-top:11px"><span class="tiny">Expires ' + fmtWhen(v.expiresAt) + "</span>" +
+      (v.used || expired ? "" : '<button type="button" class="btn teal" data-use-voucher="' + v.id + '">Mark as used</button>') +
+      "</div></div>";
+  });
+  document.getElementById("voucherList").innerHTML = html;
+}
+function renderFuture(){
+  document.getElementById("goalBar").style.width = state.goalSteps + "%";
+  document.getElementById("goalText").textContent = state.goalSteps + " of 100 token steps";
+  document.getElementById("goalPct").textContent = state.goalSteps + "%";
+  document.getElementById("totalEarned").textContent = state.totalEarned;
+  document.getElementById("futureStreak").textContent = effectiveStreak();
+  document.getElementById("futureWeekly").textContent = state.weekly.earned;
+  document.getElementById("setSound").checked = !!state.settings.sound;
+  document.getElementById("setHaptics").checked = !!state.settings.haptics;
+  var html = "";
+  if (!state.log.length){
+    html = '<p class="empty">Nothing banked yet. Your first token starts the evidence pile.</p>';
+  }
+  state.log.slice(0, 12).forEach(function(item){
+    html += '<div class="log-item"><span class="grow">' + esc(item.text) +
+      '<span class="tiny" style="display:block">' + fmtWhen(item.at) + '</span></span>' +
+      '<b style="color:var(--gold)">+' + item.tokens + "</b></div>";
+  });
+  document.getElementById("logList").innerHTML = html;
+}
+
+/* ---------- actions ---------- */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+    document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    buzz(15);
+    window.scrollTo({top:0, behavior: reducedMotion() ? "auto" : "smooth"});
+  });
+});
+
+document.getElementById("bottleBtn").addEventListener("click", function(){
+  rollover();
+  var h = state.hydration;
+  if (h.count >= 4) return;
+  h.count += 1;
+  h.history[todayKey()] = h.count;
+  buzz(25); beep(620 + h.count * 90, 0, 0.14);
+  if (h.count === 4 && !h.claimed){
+    h.claimed = true;
+    save();
+    earn(1, "Four bottles of water, hydration complete");
+  } else {
+    save(); render();
+    toast(h.count + " of 4 bottles. " + (4 - h.count) + " to go for the token.");
+  }
+});
+document.getElementById("bottleUndo").addEventListener("click", function(){
+  var h = state.hydration;
+  if (h.count > 0 && !h.claimed){
+    h.count -= 1;
+    h.history[todayKey()] = h.count;
+    save(); render();
+  }
+});
+
+document.getElementById("hourChoices").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-choice]");
+  if (!btn || state.hour.status === "running" || state.hour.status === "claimed") return;
+  state.hour.choice = btn.getAttribute("data-choice");
+  save(); renderHour(); buzz(15);
+});
+document.getElementById("hourMode").addEventListener("change", function(e){
+  if (state.hour.status === "running") return;
+  state.hour.mode = +e.target.value;
+  state.hour.duration = state.hour.mode;
+  if (state.hour.status === "finished") state.hour.status = "idle";
+  save(); renderHour();
+});
+document.getElementById("hourBtn").addEventListener("click", function(){
+  rollover();
+  var hr = state.hour;
+  if (hr.status === "finished"){
+    hr.status = "claimed";
+    save();
+    earn(1, "An hour for yourself, " + hr.choice.toLowerCase());
+    return;
+  }
+  if (hr.status !== "idle") return;
+  hr.duration = hr.mode;
+  hr.endsAt = Date.now() + hr.duration * 1000;
+  hr.status = "running";
+  save(); renderHour();
+  buzz(30); beep(740, 0, 0.16);
+  toast(hr.mode === 10
+    ? "Demo timer running. Ten seconds, then claim the token."
+    : "Hour started. " + hr.choice + ", chosen on purpose. Token when it finishes.");
+});
+document.getElementById("hourReset").addEventListener("click", function(){
+  var hr = state.hour;
+  if (hr.status === "claimed") return;
+  hr.status = "idle"; hr.endsAt = 0;
+  save(); renderHour();
+  toast("Timer reset. No token for a part-finished hour, that is the deal.");
+});
+
+document.getElementById("choreList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-chore]");
+  if (!btn || btn.disabled) return;
+  var chore = CHORES.filter(function(c){ return c.id === btn.getAttribute("data-chore"); })[0];
+  if (!chore) return;
+  if (state.chores[chore.id] === periodKey(chore.period)) return;
+  state.chores[chore.id] = periodKey(chore.period);
+  save();
+  earn(chore.tokens, chore.name);
+});
+
+/* Price it */
+var selectedDelay = "month";
+function renderDelays(){
+  var html = "";
+  DELAYS.forEach(function(d){
+    html += '<button type="button" class="delay" data-delay="' + d.id + '" aria-pressed="' + (selectedDelay === d.id) + '">' +
+      esc(d.label) + "<small>" + esc(d.sub) + "</small></button>";
+  });
+  document.getElementById("delayGrid").innerHTML = html;
+}
+document.getElementById("delayGrid").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-delay]");
+  if (!btn) return;
+  selectedDelay = btn.getAttribute("data-delay");
+  renderDelays(); buzz(15);
+});
+document.getElementById("quoteBtn").addEventListener("click", function(){
+  rollover();
+  var task = document.getElementById("quoteTask").value.trim();
+  var done = document.getElementById("quoteDone").value.trim();
+  if (!task){ toast("Name the task first. The one you keep avoiding."); document.getElementById("quoteTask").focus(); return; }
+  if (!done){ toast("Define what done means, so it cannot shrink later."); document.getElementById("quoteDone").focus(); return; }
+  var existing = state.quotes.filter(function(q){
+    return q.status === "active" && normTask(q.task) === normTask(task);
+  })[0];
+  if (existing){
+    toast("That task already has a live quote at " + existing.price + " tokens. One quote per task.");
+    return;
+  }
+  var delay = DELAYS.filter(function(d){ return d.id === selectedDelay; })[0];
+  var penalty = state.penalties[normTask(task)] || 0;
+  var price = Math.max(1, delay.tokens - penalty);
+  var quote = {
+    id:"q" + Date.now(), task:task, done:done, delay:selectedDelay, price:price,
+    createdAt:Date.now(), expiresAt:Date.now() + 48 * 3600 * 1000, status:"active"
+  };
+  state.quotes.unshift(quote);
+  save();
+  revealPrice(quote, penalty);
+  document.getElementById("quoteTask").value = "";
+  document.getElementById("quoteDone").value = "";
+  render();
+});
+function revealPrice(quote, penalty){
+  var overlay = document.getElementById("revealOverlay");
+  var slot = document.getElementById("slotNum");
+  var text = document.getElementById("revealText");
+  var sub = document.getElementById("revealSub");
+  var close = document.getElementById("revealClose");
+  overlay.classList.add("show");
+  close.disabled = true;
+  text.textContent = "Pricing your avoidance";
+  sub.textContent = quote.task;
+  buzz([30, 50, 30]);
+  if (reducedMotion()){
+    slot.textContent = quote.price;
+    finishReveal();
+    return;
+  }
+  slot.classList.add("spinning");
+  var spins = 0;
+  var iv = setInterval(function(){
+    slot.textContent = 1 + Math.floor(Math.random() * 4);
+    beep(500 + spins * 45, 0, 0.07);
+    spins += 1;
+    if (spins >= 16){
+      clearInterval(iv);
+      slot.classList.remove("spinning");
+      slot.textContent = quote.price;
+      finishReveal();
+    }
+  }, 85);
+  function finishReveal(){
+    text.textContent = quote.price + (quote.price === 1 ? " token" : " tokens") + ", locked for 48 hours";
+    sub.textContent = penalty > 0
+      ? "Reduced by " + penalty + " because a quote for this task expired before. Do it this time and the price holds."
+      : "Do it inside the window and claim. Let it expire and it is worth less next time.";
+    close.disabled = false;
+    chime(true); buzz([50, 60, 90]);
+    tokenBurst(true);
+  }
+}
+document.getElementById("revealClose").addEventListener("click", function(){
+  document.getElementById("revealOverlay").classList.remove("show");
+  buzz(20);
+});
+document.getElementById("quoteList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-claim-quote]");
+  if (!btn) return;
+  var q = state.quotes.filter(function(x){ return x.id === btn.getAttribute("data-claim-quote"); })[0];
+  if (!q || q.status !== "active") return;
+  if (Date.now() >= q.expiresAt){ expireQuotes(); render(); return; }
+  q.status = "claimed";
+  q.claimedAt = Date.now();
+  save();
+  earn(q.price, "Priced and done: " + q.task, true);
+});
+
+/* Decision model */
+var decisionAnswers = {};
+document.querySelectorAll(".seg").forEach(function(seg){
+  seg.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-v]");
+    if (!btn) return;
+    decisionAnswers[seg.getAttribute("data-q")] = btn.getAttribute("data-v");
+    seg.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    buzz(15);
+  });
+});
+document.getElementById("decisionBtn").addEventListener("click", function(){
+  rollover();
+  var task = document.getElementById("decisionTask").value.trim();
+  var result = document.getElementById("decisionResult");
+  if (!task){ toast("Say what you did first."); document.getElementById("decisionTask").focus(); return; }
+  if (!decisionAnswers.anyway || !decisionAnswers.nearly || !decisionAnswers.helped){
+    toast("Answer all three questions, honestly. That is the whole model.");
+    return;
+  }
+  var anyway = decisionAnswers.anyway === "yes";
+  var nearly = decisionAnswers.nearly === "yes";
+  var helped = decisionAnswers.helped === "yes";
+  var score, reason;
+  if (anyway && !nearly){
+    score = 0;
+    reason = "No token. You would have done it anyway, and it cost you no resistance. That is just life, and life does not pay tokens.";
+  } else {
+    score = (anyway ? 0 : 1) + (nearly ? 1 : 0) + (helped ? 1 : 0);
+    if (score === 3) reason = "Full marks. It took effort, you nearly skipped it, and future you is better off. That is exactly what tokens are for.";
+    else if (score === 2) reason = "Solid. Real resistance beaten, and it counted for something.";
+    else if (score === 1) reason = "One token. A small push past yourself still counts, it just was not a mountain.";
+    else reason = "No token this time. No resistance, no benefit to future you, nothing to reward.";
+  }
+  var capLeft = 4 - state.decision.tokens;
+  if (score > capLeft){
+    score = Math.max(0, capLeft);
+    reason += " Trimmed by the daily anti-farming cap.";
+  }
+  state.decision.claims += 1;
+  state.decision.tokens += score;
+  save();
+  result.innerHTML = '<div class="quote" style="margin-top:16px"><div class="spread"><div class="grow">' +
+    "<b>" + esc(task) + '</b><p class="muted small">' + esc(reason) + '</p></div>' +
+    '<div style="text-align:center"><div class="price">' + score + '</div><div class="tiny" style="font-weight:850">TOKENS</div></div></div></div>';
+  document.getElementById("decisionTask").value = "";
+  decisionAnswers = {};
+  document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+  if (score > 0){
+    earn(score, "Verdict: " + task, score >= 3);
+  } else {
+    render();
+    beep(330, 0, 0.22); buzz(60);
+    toast("Verdict delivered. No token, and that is what makes the yes mean something.");
+  }
+});
+
+/* Rewards and vault */
+function openVault(){
+  rollover();
+  if (state.vault.opened || state.daily.earned < 3) return;
+  var treat = VAULT_TREATS[Math.floor(Math.random() * VAULT_TREATS.length)];
+  state.vault.opened = true;
+  state.vault.treat = treat;
+  save();
+  var door = document.getElementById("vaultDoor");
+  door.classList.remove("open");
+  void door.offsetWidth;
+  door.classList.add("open");
+  render();
+  chime(true); buzz([50, 60, 50, 60, 100]); tokenBurst(true);
+  toast("Vault open. Your mini-treat is ready in Rewards.");
+}
+document.getElementById("rewardList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-reward]");
+  if (!btn || btn.disabled) return;
+  var reward = REWARDS.filter(function(r){ return r.id === btn.getAttribute("data-reward"); })[0];
+  if (!reward || state.balance < reward.price) return;
+  state.balance -= reward.price;
+  state.vouchers.unshift({
+    id:"v" + Date.now(), name:reward.name, sub:reward.sub + ". Bought for " + reward.price + " tokens.",
+    createdAt:Date.now(), expiresAt:Date.now() + reward.days * 24 * 3600 * 1000, used:false, source:"shop"
+  });
+  save(); render();
+  chime(true); buzz([40, 60, 80]); tokenBurst(true);
+  toast(reward.name + " voucher added. It expires in " + reward.days + " days, so use it.");
+});
+document.getElementById("voucherList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-use-voucher]");
+  if (!btn) return;
+  var v = state.vouchers.filter(function(x){ return x.id === btn.getAttribute("data-use-voucher"); })[0];
+  if (!v) return;
+  v.used = true;
+  v.usedAt = Date.now();
+  save(); render();
+  buzz(40); beep(990, 0, 0.2);
+  toast("Voucher used. Enjoy it, you earned it the slow way.");
+});
+
+/* Settings, backup, reset */
+document.getElementById("setSound").addEventListener("change", function(e){
+  state.settings.sound = e.target.checked; save();
+  if (e.target.checked) beep(880, 0, 0.16);
+});
+document.getElementById("setHaptics").addEventListener("change", function(e){
+  state.settings.haptics = e.target.checked; save();
+  if (e.target.checked) buzz(50);
+});
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "future-self-v5-backup-" + todayKey() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast("Backup exported. Keep it somewhere safe.");
+});
+function importData(text){
+  try{
+    var parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || typeof parsed.balance !== "number"){
+      toast("That does not look like a Future Self backup.");
+      return;
+    }
+    localStorage.setItem(STORE_KEY, JSON.stringify(parsed));
+    state = loadState();
+    shownBalance = null;
+    rollover(); save(); render();
+    chime(true); buzz(60);
+    toast("Backup imported. Welcome back, future you kept everything.");
+  }catch(e){
+    toast("That backup could not be read. Check the file and try again.");
+  }
+}
+document.getElementById("importBtn").addEventListener("click", function(){
+  var text = document.getElementById("importText").value.trim();
+  if (!text){ toast("Paste the backup JSON first, or use the file picker above."); return; }
+  importData(text);
+});
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ importData(String(reader.result || "")); };
+  reader.readAsText(file);
+});
+var resetArmed = false, resetTimer = null;
+document.getElementById("resetBtn").addEventListener("click", function(){
+  var btn = document.getElementById("resetBtn");
+  if (!resetArmed){
+    resetArmed = true;
+    btn.textContent = "Tap again to wipe everything";
+    toast("Reset armed. Export a backup first if you might want this back.");
+    resetTimer = setTimeout(function(){
+      resetArmed = false;
+      btn.textContent = "Reset everything";
+    }, 5000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  btn.textContent = "Reset everything";
+  state = defaultState();
+  shownBalance = null;
+  save(); render();
+  buzz(80);
+  toast("Clean slate. Future you starts from zero, honestly.");
+});
+
+/* Tick: countdowns, timer, midnight rollover */
+var lastDay = todayKey();
+setInterval(function(){
+  if (todayKey() !== lastDay){
+    lastDay = todayKey();
+    render();
+    toast("New day. Hydration reset, fresh tokens to earn.");
+    return;
+  }
+  expireQuotes();
+  if (state.hour.status === "running") updateHourClock();
+  document.querySelectorAll("[data-countdown]").forEach(function(el){
+    var ms = (+el.getAttribute("data-countdown")) - Date.now();
+    el.textContent = fmtCountdown(ms);
+    if (ms < 6 * 3600 * 1000) el.classList.add("urgent");
+    if (ms <= 0) renderQuotes();
+  });
+}, 500);
+
+renderDelays();
+render();
+</script>
+</body>
+</html>
