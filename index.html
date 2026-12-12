@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Future Self" />
+  <meta name="theme-color" content="#061224" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <title>Future Self</title>
+  <style>
+    :root {
+      --bg-deep: #040b18;
+      --bg-mid: #0a1b36;
+      --card-glass: rgba(12, 28, 56, 0.72);
+      --card-border: rgba(94, 210, 255, 0.35);
+      --cyan: #38d6ff;
+      --cyan-glow: rgba(56, 214, 255, 0.45);
+      --gold: #ffc436;
+      --gold-deep: #f59e0b;
+      --emerald: #22f59a;
+      --crimson: #ff4d6d;
+      --blue-wise: #4ea8ff;
+      --text-main: #f4f8ff;
+      --text-sub: #a8c2e0;
+      --text-muted: #6c89ad;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    /* Space Cockpit Backdrop */
+    .space-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 80% 18%, rgba(56, 214, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 20% 10%, rgba(30, 80, 160, 0.32), transparent 50%),
+        linear-gradient(180deg, #07152c 0%, #050d1c 55%, #030812 100%);
+      overflow: hidden;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 8%, #cceeff, transparent),
+        radial-gradient(1.5px 1.5px at 44% 14%, #fff, transparent),
+        radial-gradient(1px 1px at 62% 9%, #99dcff, transparent),
+        radial-gradient(2px 2px at 78% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 88% 22%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 35% 26%, #bfe9ff, transparent),
+        radial-gradient(1px 1px at 54% 21%, #fff, transparent),
+        radial-gradient(1px 1px at 92% 6%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 8% 32%, #a8d8ff, transparent);
+      opacity: 0.85;
+    }
+
+    .cockpit-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 310px;
+      opacity: 0.55;
+    }
+
+    .earth-horizon {
+      position: absolute;
+      top: 155px;
+      right: -90px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #6ee2ff 0%, #1d75c8 26%, #0b2c5c 58%, #040d1e 80%);
+      box-shadow: 0 0 60px rgba(72, 198, 255, 0.55), inset 14px 14px 36px rgba(173, 240, 255, 0.5);
+      opacity: 0.85;
+    }
+
+    /* App Container */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(92px + var(--safe-bottom));
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .status-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(10, 26, 52, 0.72);
+      border: 1px solid rgba(112, 200, 255, 0.25);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .chip-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px 8px;
+      border-radius: 999px;
+      background: rgba(10, 25, 50, 0.82);
+      border: 1px solid rgba(255, 196, 54, 0.4);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(255, 196, 54, 0.1);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+    }
+
+    .coin-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fff3b0, #ffc436 52%, #d97706 100%);
+      box-shadow: 0 0 12px rgba(255, 196, 54, 0.6);
+      display: grid;
+      place-items: center;
+      color: #6b3400;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .coin-count {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .coin-plus {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* Screens */
+    .screen { display: none; animation: fadeIn 0.22s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Robot + Title Header */
+    .hero-header {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      align-items: end;
+      gap: 6px;
+      margin-top: -4px;
+      margin-bottom: -14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .robot-stage {
+      width: 148px;
+      height: 162px;
+      cursor: pointer;
+      position: relative;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+      transition: transform 0.2s ease;
+    }
+    .robot-stage:active { transform: scale(0.97); }
+
+    .robot-badge {
+      position: absolute;
+      bottom: 18px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 20, 42, 0.85);
+      border: 1px solid rgba(56, 214, 255, 0.45);
+      color: var(--cyan);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      padding-bottom: 26px;
+    }
+
+    .hero-copy h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.08;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-copy p {
+      font-size: 15px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+
+    /* Speech Bubble when Robot speaks */
+    .robot-speech {
+      display: none;
+      margin: 18px 0 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(11, 29, 58, 0.92);
+      border: 1px solid rgba(78, 168, 255, 0.55);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .robot-speech.visible { display: block; animation: fadeIn 0.2s ease; }
+    .robot-speech.state-happy { border-color: rgba(34, 245, 154, 0.65); }
+    .robot-speech.state-sad { border-color: rgba(255, 77, 109, 0.65); }
+    .robot-speech.state-wise { border-color: rgba(78, 168, 255, 0.75); }
+
+    .speech-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Hero Long-Term Goal Card */
+    .goal-hero-card {
+      position: relative;
+      z-index: 3;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(16, 46, 92, 0.92) 0%, rgba(9, 25, 54, 0.96) 55%, rgba(7, 20, 44, 0.98) 100%);
+      border: 1.5px solid rgba(74, 214, 255, 0.65);
+      box-shadow: 0 0 26px rgba(56, 214, 255, 0.22), 0 18px 40px rgba(0, 0, 0, 0.55);
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .goal-art-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68%;
+      height: 188px;
+      pointer-events: none;
+      opacity: 0.92;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 28%, #000 58%), linear-gradient(180deg, #000 62%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 28%, #000 58%), linear-gradient(180deg, #000 62%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .goal-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .goal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .goal-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.12;
+      margin-bottom: 4px;
+      max-width: 72%;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .goal-subtitle {
+      font-size: 14px;
+      color: #d0e3f8;
+      margin-bottom: 16px;
+      max-width: 72%;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .timer-glyph {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(56, 214, 255, 0.7));
+    }
+
+    .countdown-text {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .cd-days {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .cd-days-label {
+      font-size: 19px;
+      font-weight: 500;
+      color: #dcecff;
+      margin-left: -3px;
+    }
+    .cd-clock {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #f3f9ff;
+    }
+
+    .goal-progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 7px;
+    }
+
+    .progress-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e4f0ff;
+      font-weight: 600;
+    }
+
+    .progress-nums {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .gold-bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .gold-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9900 0%, #ffc837 65%, #fff0a8 100%);
+      box-shadow: 0 0 14px rgba(255, 196, 54, 0.75);
+      transition: width 0.35s ease;
+    }
+
+    .chest-wrap {
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 12px rgba(255, 196, 54, 0.55));
+    }
+
+    .goal-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(130, 195, 255, 0.16);
+      flex-wrap: wrap;
+    }
+
+    /* Frosted Status Card */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      border-radius: 20px;
+      background: rgba(15, 34, 66, 0.72);
+      border: 1px solid rgba(114, 185, 255, 0.28);
+      backdrop-filter: blur(12px);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .status-banner:active { transform: scale(0.985); }
+
+    .status-orb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--cyan);
+      background: rgba(56, 214, 255, 0.12);
+      box-shadow: 0 0 16px rgba(56, 214, 255, 0.35);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .status-copy { flex: 1; }
+    .status-copy h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .status-copy p { font-size: 13px; color: var(--text-sub); }
+    .status-chevron { color: var(--text-sub); font-size: 20px; font-weight: 300; }
+
+    /* Cards & Lists */
+    .glass-card {
+      background: var(--card-glass);
+      border: 1px solid rgba(112, 188, 255, 0.24);
+      border-radius: 18px;
+      padding: 14px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 12px;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 10px;
+    }
+
+    .section-row h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #dbeeff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(112, 195, 255, 0.3);
+      background: rgba(20, 48, 92, 0.72);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #25b8f5, #1677ff);
+      border-color: rgba(125, 224, 255, 0.6);
+      color: #fff;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffc436, #f59e0b);
+      border-color: #ffe28a;
+      color: #1c1000;
+      font-weight: 700;
+    }
+    .btn-emerald {
+      background: rgba(34, 245, 154, 0.18);
+      border-color: rgba(34, 245, 154, 0.55);
+      color: var(--emerald);
+    }
+    .btn-crimson {
+      background: rgba(255, 77, 109, 0.14);
+      border-color: rgba(255, 77, 109, 0.45);
+      color: #ff8aa0;
+    }
+    .btn-sm { padding: 6px 9px; font-size: 11.5px; border-radius: 9px; }
+
+    /* Pinned Active Target Bar */
+    .pinned-target {
+      background: linear-gradient(135deg, rgba(22, 44, 82, 0.9), rgba(11, 25, 50, 0.92));
+      border: 1px solid rgba(255, 196, 54, 0.42);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Blitz + Combo Strip */
+    .momentum-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .momentum-box {
+      background: rgba(11, 28, 56, 0.8);
+      border: 1px solid rgba(100, 185, 255, 0.25);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .momentum-box.blitz-active {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 196, 54, 0.35);
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 196, 54, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(255, 196, 54, 0.6); }
+    }
+
+    .m-label { font-size: 11px; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+    .m-val { font-size: 17px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+    /* Segmented Cadence Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(8, 20, 42, 0.8);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid rgba(100, 180, 255, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 214, 255, 0.28), rgba(22, 119, 255, 0.35));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(56, 214, 255, 0.45);
+    }
+
+    /* Chore Item */
+    .chore-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(13, 30, 60, 0.78);
+      border: 1px solid rgba(110, 185, 255, 0.22);
+      margin-bottom: 10px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .chore-item.done {
+      opacity: 0.56;
+      border-color: rgba(34, 245, 154, 0.35);
+    }
+
+    .chore-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--cyan);
+      background: rgba(56, 214, 255, 0.08);
+      display: grid;
+      place-items: center;
+      color: #041322;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .chore-item.done .check-circle {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 12px rgba(34, 245, 154, 0.5);
+    }
+
+    .chore-info { flex: 1; min-width: 0; }
+    .chore-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
+    .chore-item.done .chore-name { text-decoration: line-through; color: var(--text-sub); }
+
+    .chore-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .bounty-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 196, 54, 0.16);
+      border: 1px solid rgba(255, 196, 54, 0.45);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .chore-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Vault Meter */
+    .vault-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(16, 36, 72, 0.72);
+      border: 1px dashed rgba(56, 214, 255, 0.4);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    /* Shop & Wisdom Cards */
+    .shop-item, .wisdom-item, .goal-mini {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(13, 30, 60, 0.78);
+      border: 1px solid rgba(110, 185, 255, 0.22);
+      margin-bottom: 10px;
+    }
+
+    .goal-mini.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 214, 255, 0.22);
+    }
+
+    .wisdom-quote {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #eef6ff;
+      margin: 6px 0 10px;
+    }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(110, 185, 255, 0.3);
+      background: rgba(6, 17, 36, 0.85);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      background: rgba(6, 16, 34, 0.92);
+      border-top: 1px solid rgba(90, 175, 255, 0.24);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--cyan); }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 8, 20, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, #102952, #081730);
+      border: 1.5px solid rgba(74, 214, 255, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 20px;
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .scratch-box {
+      margin: 14px 0;
+      padding: 26px 16px;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(56, 214, 255, 0.22), rgba(255, 196, 54, 0.22));
+      border: 2px dashed var(--gold);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+    .scratch-box:active { transform: scale(0.97); }
+
+    /* Floating Coin Pop */
+    .coin-pop {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(1.2); }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="space-backdrop">
+    <div class="stars"></div>
+    <svg class="cockpit-frame" viewBox="0 0 400 300" preserveAspectRatio="none">
+      <path d="M0,0 L110,0 L48,140 L0,180 Z" fill="#0d2345" opacity="0.7" />
+      <path d="M400,0 L290,0 L352,140 L400,180 Z" fill="#0d2345" opacity="0.7" />
+      <path d="M110,0 L48,140 L18,225" stroke="#4cc9ff" stroke-width="1.5" fill="none" opacity="0.45" />
+      <path d="M290,0 L352,140 L382,225" stroke="#4cc9ff" stroke-width="1.5" fill="none" opacity="0.45" />
+      <path d="M0,225 L110,205 L290,205 L400,225" stroke="#4cc9ff" stroke-width="1.5" fill="none" opacity="0.4" />
+    </svg>
+    <div class="earth-horizon"></div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Status & Coin Pill -->
+    <header class="top-bar">
+      <div class="status-chips">
+        <div class="chip" id="streakChip" title="Daily Streak">🔥 <span id="streakNum">1</span>d</div>
+        <div class="chip" id="shieldChip" title="Streak Shields">🛡️ <span id="shieldNum">0</span></div>
+        <button class="chip chip-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+      </div>
+      <button class="coin-pill" id="coinPillBtn" aria-label="Open Reward Shop">
+        <span class="coin-icon">$</span>
+        <span class="coin-count" id="coinCount">1,840</span>
+        <span class="coin-plus">+</span>
+      </button>
+    </header>
+
+    <!-- SCREEN 1: FUTURE SELF (HERO) -->
+    <section class="screen active" id="screen-future">
+      <div class="hero-header">
+        <div class="robot-stage" id="robotStage" title="Tap for tactical advice">
+          <svg id="robotSvg" viewBox="0 0 180 195" width="148" height="162" aria-label="Companion Robot">
+            <defs>
+              <linearGradient id="metalLight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f2f7ff" />
+                <stop offset="45%" stop-color="#b8cce2" />
+                <stop offset="100%" stop-color="#5d7898" />
+              </linearGradient>
+              <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3c516d" />
+                <stop offset="100%" stop-color="#142238" />
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#172436" />
+                <stop offset="40%" stop-color="#050a14" />
+                <stop offset="100%" stop-color="#0b182c" />
+              </linearGradient>
+              <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Shoulders & Chest -->
+            <path d="M18,195 C22,155 44,140 72,135 L108,135 C136,140 158,155 162,195 Z" fill="url(#metalLight)" stroke="#8eb4d9" stroke-width="1.2" />
+            <path d="M54,195 L64,148 L116,148 L126,195 Z" fill="url(#metalDark)" opacity="0.85" />
+            <path d="M72,164 L108,164" stroke="#38d6ff" stroke-width="2" opacity="0.7" />
+            <!-- Neck -->
+            <rect x="74" y="116" width="32" height="24" rx="8" fill="url(#metalDark)" />
+            <path d="M78,124 L102,124 M78,131 L102,131" stroke="#6d8cb0" stroke-width="1.5" />
+            <!-- Ear Pods -->
+            <ellipse cx="42" cy="74" rx="10" ry="18" fill="url(#metalLight)" stroke="#5b7796" stroke-width="1.5" />
+            <ellipse cx="42" cy="74" rx="5" ry="10" fill="#172840" stroke="#38d6ff" stroke-width="1.2" />
+            <ellipse cx="138" cy="74" rx="10" ry="18" fill="url(#metalLight)" stroke="#5b7796" stroke-width="1.5" />
+            <ellipse cx="138" cy="74" rx="5" ry="10" fill="#172840" stroke="#38d6ff" stroke-width="1.2" />
+            <!-- Head Shell -->
+            <path d="M46,64 C46,28 66,18 90,18 C114,18 134,28 134,64 L131,96 C128,116 112,126 90,126 C68,126 52,116 49,96 Z" fill="url(#metalLight)" stroke="#dcecff" stroke-width="1.3" />
+            <!-- Forehead seam -->
+            <path d="M62,28 C78,24 102,24 118,28" stroke="#6c89aa" stroke-width="1.2" fill="none" opacity="0.7" />
+            <!-- Blank Glossy Visor -->
+            <path d="M54,56 C58,44 74,40 90,40 C106,40 122,44 126,56 L123,88 C120,99 107,104 90,104 C73,104 60,99 57,88 Z" fill="url(#visorGrad)" stroke="#2c4464" stroke-width="1.5" />
+            <!-- Subtle Visor Specular Reflection -->
+            <path d="M62,48 C74,44 92,43 108,46" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.22" fill="none" />
+            <!-- Chin detail -->
+            <path d="M80,114 L100,114" stroke="#536d8d" stroke-width="2" stroke-linecap="round" />
+
+            <!-- DYNAMIC VISOR FACE LAYER -->
+            <g id="robotFace" filter="url(#glowCyan)">
+              <rect x="69" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+              <rect x="96" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+            </g>
+          </svg>
+          <span class="robot-badge" id="robotBadge">Tap for Tip</span>
+        </div>
+
+        <div class="hero-copy">
+          <h1>Future Self</h1>
+          <p>Big dreams. One step at a time.</p>
+        </div>
+      </div>
+
+      <!-- Robot Advice / Feedback Bubble -->
+      <div class="robot-speech" id="robotSpeech">
+        <div id="robotSpeechText"></div>
+        <div class="speech-actions" id="robotSpeechActions"></div>
+      </div>
+
+      <!-- Featured Long-Term Goal Card -->
+      <div class="goal-hero-card" id="featuredGoalCard">
+        <svg class="goal-art-bg" viewBox="0 0 280 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c6ca8" />
+              <stop offset="48%" stop-color="#f2b880" />
+              <stop offset="72%" stop-color="#ffd584" />
+              <stop offset="100%" stop-color="#192a4d" />
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="46%" cy="56%" r="34%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="45%" stop-color="#ffbe6b" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#ffbe6b" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3a4c78" />
+              <stop offset="100%" stop-color="#101b36" />
+            </linearGradient>
+          </defs>
+          <rect width="280" height="190" fill="url(#skyGrad)" />
+          <circle cx="130" cy="108" r="78" fill="url(#sunGlow)" />
+          <path d="M50,126 L50,104 L62,104 L62,94 L72,94 L72,112 L84,112 L84,86 L96,86 L96,105 L108,105 L108,68 L113,56 L118,68 L118,108 L134,108 L134,92 L148,92 L148,116 L166,116 L166,98 L178,98 L178,126 Z" fill="#263859" opacity="0.78" />
+          <path d="M108,126 L166,126 L280,190 L20,190 Z" fill="url(#roadGrad)" />
+          <path d="M136,126 L138,126 L186,190 L174,190 Z" fill="#ffd27d" opacity="0.45" />
+          <g transform="translate(178, 56)" fill="#16233d">
+            <circle cx="24" cy="12" r="8" />
+            <path d="M15,24 C18,20 30,20 33,24 L37,50 L28,53 L26,78 L18,98 L12,96 L18,74 L17,54 L10,48 Z" />
+            <path d="M28,50 L40,70 L48,88 L42,91 L33,73 L24,56 Z" />
+            <path d="M15,25 L5,42 L11,45 L19,32 Z" />
+            <path d="M32,26 L44,40 L39,44 L29,33 Z" />
+          </g>
+        </svg>
+
+        <div class="goal-hero-content">
+          <div class="goal-tag">★ Long-Term Goal</div>
+          <div class="goal-title" id="fgTitle">Complete a Personal Goal</div>
+          <div class="goal-subtitle" id="fgSub">One step closer every day.</div>
+
+          <div class="countdown-row">
+            <svg class="timer-glyph" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="20" r="12" stroke="#38d6ff" stroke-width="2.6" />
+              <path d="M14,4 L22,4 M18,4 L18,8 M27,10 L30,7" stroke="#38d6ff" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M18,14 L18,20 L23,22" stroke="#38d6ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="countdown-text">
+              <span class="cd-days" id="cdDays">126</span>
+              <span class="cd-days-label">days</span>
+              <span class="cd-clock" id="cdClock">08:34:12</span>
+            </div>
+          </div>
+
+          <div class="goal-progress-wrap">
+            <div>
+              <div class="progress-meta">
+                <span class="progress-label">🏆 Reward Progress</span>
+                <span class="progress-nums" id="fgProgText">68 / 100</span>
+              </div>
+              <div class="gold-bar-track">
+                <div class="gold-bar-fill" id="fgProgBar" style="width:68%"></div>
+              </div>
+            </div>
+            <div class="chest-wrap" title="Goal Jackpot">
+              <svg viewBox="0 0 60 54" width="52" height="46">
+                <rect x="6" y="20" width="48" height="28" rx="5" fill="#4f3314" stroke="#ffd25a" stroke-width="2.5" />
+                <path d="M6,20 C6,10 14,6 30,6 C46,6 54,10 54,20 Z" fill="#6b441b" stroke="#ffd25a" stroke-width="2.5" />
+                <rect x="14" y="8" width="6" height="40" fill="#ffbe3b" />
+                <rect x="40" y="8" width="6" height="40" fill="#ffbe3b" />
+                <rect x="24" y="19" width="12" height="12" rx="3" fill="#ffe794" stroke="#8a5200" stroke-width="1.5" />
+                <circle cx="30" cy="25" r="2.2" fill="#5e3600" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="goal-controls">
+            <button class="btn btn-sm" id="stepGoalBtn">+5% Progress</button>
+            <button class="btn btn-sm" id="extend7Btn">Extend +7d (50c)</button>
+            <button class="btn btn-sm" id="extend30Btn">Extend +30d (150c)</button>
+            <button class="btn btn-sm btn-gold" id="achieveGoalBtn">Achieve (+<span id="fgReward">1500</span>c)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-Track Status Card -->
+      <div class="status-banner" id="statusBanner">
+        <div class="status-orb" id="statusOrb">✓</div>
+        <div class="status-copy">
+          <h3 id="statusTitle">You're on track!</h3>
+          <p id="statusDesc">Keep going, future you is counting on it.</p>
+        </div>
+        <div class="status-chevron">›</div>
+      </div>
+
+      <!-- All Long-Term Goals List -->
+      <div class="section-row">
+        <h2>All Future Goals</h2>
+        <button class="btn btn-sm btn-primary" id="openAddGoalBtn">+ New Goal</button>
+      </div>
+      <div id="goalsList"></div>
+    </section>
+
+    <!-- SCREEN 2: PRESENT SELF (CHORES) -->
+    <section class="screen" id="screen-present">
+      <div class="pinned-target" id="pinnedTargetBox">
+        <div class="progress-meta" style="margin-bottom:6px">
+          <span class="progress-label">🎯 Active Target: <span id="pinName">Guilt-free takeaway</span></span>
+          <span class="progress-nums" id="pinNums">0 / 300c</span>
+        </div>
+        <div class="gold-bar-track">
+          <div class="gold-bar-fill" id="pinBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="momentum-strip">
+        <div class="momentum-box">
+          <span class="m-label">Combo Multiplier</span>
+          <span class="m-val" id="comboVal">1.0x</span>
+          <span style="font-size:11px;color:var(--text-sub)" id="comboTimerText">Chain chores within 30m</span>
+        </div>
+        <div class="momentum-box" id="blitzBox" style="cursor:pointer">
+          <span class="m-label">15-Min Blitz (1.5x)</span>
+          <span class="m-val" id="blitzVal" style="color:var(--gold)">Start Blitz</span>
+          <span style="font-size:11px;color:var(--text-sub)" id="blitzSub">Once per day boost</span>
+        </div>
+      </div>
+
+      <div class="vault-strip">
+        <span>🔐 Mystery Vault Drop: <strong id="vaultCount">0 / 3</strong> chores</span>
+        <button class="btn btn-sm btn-gold" id="openVaultBtn" style="display:none">Open Vault</button>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-btn active" data-cadence="daily">Daily</button>
+        <button class="seg-btn" data-cadence="weekly">Weekly</button>
+        <button class="seg-btn" data-cadence="yearly">Yearly</button>
+      </div>
+
+      <div class="section-row" style="margin-top:4px">
+        <h2 id="choreListHeading">Daily Chores</h2>
+        <button class="btn btn-sm btn-primary" id="openAddChoreBtn">+ Add Chore</button>
+      </div>
+
+      <div id="choresList"></div>
+    </section>
+
+    <!-- SCREEN 3: REWARD SHOP -->
+    <section class="screen" id="screen-shop">
+      <div class="section-row" style="margin-top:4px">
+        <h2>Protection & Boosts</h2>
+      </div>
+      <div class="shop-item" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <div style="font-weight:700;font-size:15px">🛡️ Streak Shield</div>
+          <div style="font-size:12.5px;color:var(--text-sub)">Protects your daily streak if you miss a day.</div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="buyShieldBtn">120c</button>
+      </div>
+
+      <div class="section-row">
+        <h2>Personal Reward Shop</h2>
+        <button class="btn btn-sm btn-primary" id="openAddRewardBtn">+ Add Treat</button>
+      </div>
+      <div id="shopList"></div>
+
+      <div class="section-row">
+        <h2>My Vouchers</h2>
+      </div>
+      <div id="vouchersList"></div>
+
+      <div class="section-row">
+        <h2>Mystery Vault Mini-Treats</h2>
+      </div>
+      <div class="glass-card">
+        <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:8px">Random mini-treats that can drop from your 3-chore Mystery Vault (comma separated):</div>
+        <textarea id="miniTreatsInput" rows="2"></textarea>
+        <button class="btn btn-sm btn-primary" id="saveMiniTreatsBtn" style="margin-top:8px">Save Mini-Treats</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: WISDOM BANK -->
+    <section class="screen" id="screen-wisdom">
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="font-size:22px">👓</span>
+          <div>
+            <div style="font-weight:700;font-size:15px">Ask Your Companion</div>
+            <div style="font-size:12px;color:var(--text-sub)">Tactical behavioral advice for any goal or chore</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <input type="text" id="adviceTopicInput" placeholder="e.g., Complete a personal goal, clean kitchen, stop scrolling..." />
+          <button class="btn btn-primary" id="askAdviceBtn">Get Tactical Advice</button>
+        </div>
+        <div id="liveAdviceBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(110,185,255,0.2)">
+          <div style="font-size:11px;text-transform:uppercase;color:var(--cyan);font-weight:700" id="liveAdviceTag"></div>
+          <div class="wisdom-quote" id="liveAdviceText"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-crimson" id="heartAdviceBtn">♥ Save to Wisdom Bank</button>
+            <button class="btn btn-sm" id="anotherAdviceBtn">Another Angle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-row">
+        <h2>Saved Wisdom Bank</h2>
+        <span style="font-size:12px;color:var(--gold);font-weight:600">+1c per reuse</span>
+      </div>
+      <div id="wisdomList"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="future">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+      <span>Future</span>
+    </button>
+    <button class="nav-btn" data-tab="present">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Present</span>
+    </button>
+    <button class="nav-btn" data-tab="shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Shop</span>
+    </button>
+    <button class="nav-btn" data-tab="wisdom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13h2"/><path d="M3 13l1-5m17 5l-1-5"/></svg>
+      <span>Wisdom</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: ADD GOAL -->
+  <div class="modal-backdrop" id="modalGoal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:10px">New Long-Term Goal</h3>
+      <div class="form-grid">
+        <input type="text" id="gTitleIn" placeholder="Goal title (e.g., Run a 10K)" />
+        <input type="text" id="gSubIn" placeholder="Motivation line (e.g., Stronger every week)" />
+        <div class="form-row-2">
+          <div>
+            <label style="font-size:11px;color:var(--text-sub)">Target Date</label>
+            <input type="date" id="gDateIn" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-sub)">Coin Jackpot</label>
+            <input type="number" id="gRewardIn" value="1500" min="100" step="50" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-primary" style="flex:1" id="saveGoalBtn">Save Goal</button>
+          <button class="btn" onclick="closeModal('modalGoal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CHORE -->
+  <div class="modal-backdrop" id="modalChore">
+    <div class="modal-card">
+      <h3 style="margin-bottom:10px">Add Present Chore</h3>
+      <div class="form-grid">
+        <input type="text" id="cTitleIn" placeholder="Chore name (e.g., Clear kitchen surfaces)" />
+        <div class="form-row-2">
+          <select id="cCadenceIn">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          <input type="number" id="cCoinsIn" value="25" min="5" step="5" placeholder="Coins" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-primary" style="flex:1" id="saveChoreBtn">Add Chore</button>
+          <button class="btn" onclick="closeModal('modalChore')">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD REWARD -->
+  <div class="modal-backdrop" id="modalReward">
+    <div class="modal-card">
+      <h3 style="margin-bottom:10px">Add Shop Treat</h3>
+      <div class="form-grid">
+        <input type="text" id="rTitleIn" placeholder="Treat name (e.g., New book or audiobook)" />
+        <input type="number" id="rCostIn" value="250" min="10" step="10" placeholder="Coin cost" />
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-gold" style="flex:1" id="saveRewardBtn">Add Treat</button>
+          <button class="btn" onclick="closeModal('modalReward')">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MYSTERY VAULT -->
+  <div class="modal-backdrop" id="modalVault">
+    <div class="modal-card" style="text-align:center">
+      <div style="font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:1px;text-transform:uppercase">3-Chore Streak Unlocked</div>
+      <h3 style="margin-top:4px;font-size:21px">Mystery Vault Drop</h3>
+      <div class="scratch-box" id="vaultScratchBox">
+        <div style="font-size:34px;margin-bottom:6px">🔐</div>
+        <div style="font-weight:700;font-size:15px">Tap to Decrypt Vault</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">Coins, 2x Booster, or a Custom Mini-Treat</div>
+      </div>
+      <button class="btn" style="width:100%" onclick="closeModal('modalVault')">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS / BACKUP -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal-card">
+      <h3 style="margin-bottom:12px">Settings & Backup</h3>
+      <div class="form-grid">
+        <button class="btn" id="toggleSoundBtn">Sound Effects: ON</button>
+        <button class="btn btn-primary" id="exportBtn">Export Backup (JSON)</button>
+        <label class="btn" style="cursor:pointer">
+          Import Backup (JSON)
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </label>
+        <button class="btn btn-crimson" id="resetDataBtn">Reset All Data</button>
+        <button class="btn" onclick="closeModal('modalSettings')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'future_self_os_v1';
+
+    function dateKey(d = new Date()) {
+      return d.toISOString().slice(0, 10);
+    }
+
+    function weekKey(d = new Date()) {
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      return tmp.getUTCFullYear() + '-W' + Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function futureDateISO(daysAhead) {
+      const d = new Date(Date.now() + daysAhead * 86400000);
+      return d.toISOString();
+    }
+
+    const DEFAULT_STATE = {
+      coins: 1840,
+      streak: 1,
+      lastActiveDate: dateKey(),
+      shields: 1,
+      soundOn: true,
+      activeCadence: 'daily',
+      selectedGoalId: 'g1',
+      pinnedRewardId: 'r1',
+      comboCount: 0,
+      lastCompletionTs: 0,
+      boosterUntil: 0,
+      blitzUntil: 0,
+      lastBlitzDate: '',
+      vaultProgress: 0,
+      vaultReady: false,
+      lastDailyReset: dateKey(),
+      lastWeeklyReset: weekKey(),
+      lastYearlyReset: String(new Date().getFullYear()),
+      miniTreats: [
+        '20 mins guilt-free audiobook or reading',
+        "Pick tonight's film or episode",
+        'Skip one minor annoyance tomorrow',
+        'Favourite snack with zero guilt'
+      ],
+      goals: [
+        {
+          id: 'g1',
+          title: 'Complete a Personal Goal',
+          subtitle: 'One step closer every day.',
+          targetISO: futureDateISO(126),
+          progress: 68,
+          reward: 1500,
+          achieved: false
+        },
+        {
+          id: 'g2',
+          title: 'Finish a Creative Project',
+          subtitle: 'One small step at a time.',
+          targetISO: futureDateISO(180),
+          progress: 25,
+          reward: 1200,
+          achieved: false
+        }
+      ],
+      chores: [
+        { id: 'c1', title: '10-minute evening reset', cadence: 'daily', coins: 20, done: false, overdueDays: 0 },
+        { id: 'c2', title: 'Clear kitchen surfaces & sink', cadence: 'daily', coins: 25, done: false, overdueDays: 0 },
+        { id: 'c3', title: 'Hydration & daily movement', cadence: 'daily', coins: 30, done: false, overdueDays: 0 },
+        { id: 'c4', title: 'Vacuum & tidy main rooms', cadence: 'weekly', coins: 60, done: false, overdueDays: 2 },
+        { id: 'c5', title: 'Laundry wash, dry & put away', cadence: 'weekly', coins: 50, done: false, overdueDays: 0 },
+        { id: 'c6', title: 'Audit subscriptions & car maintenance', cadence: 'yearly', coins: 250, done: false, overdueDays: 3 }
+      ],
+      rewards: [
+        { id: 'r1', title: 'Guilt-free takeaway night', cost: 400 },
+        { id: 'r2', title: 'New book or audiobook', cost: 250 },
+        { id: 'r3', title: 'Full afternoon off-grid leisure', cost: 600 }
+      ],
+      vouchers: [],
+      wisdom: [
+        {
+          id: 'w1',
+          topic: 'Starting hard chores',
+          text: 'Negotiate down to a 2-minute entry ritual instead of the whole task. Tell yourself you only have to open the cupboard or wash one plate; once motor momentum starts, resistance drops sharply.',
+          reused: 2
+        }
+      ]
+    };
+
+    let state = loadState();
+    let audioCtx = null;
+    let currentLiveAdvice = null;
+    let adviceIndex = 0;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...clone(DEFAULT_STATE), ...parsed };
+      } catch {
+        return clone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function runScheduleChecks() {
+      const today = dateKey();
+      const thisWeek = weekKey();
+      const thisYear = String(new Date().getFullYear());
+
+      if (state.lastActiveDate && state.lastActiveDate !== today) {
+        const diffDays = Math.floor((new Date(today) - new Date(state.lastActiveDate)) / 86400000);
+        if (diffDays > 1) {
+          if (state.shields > 0) {
+            state.shields -= 1;
+            state.lastActiveDate = today;
+          } else {
+            state.streak = 0;
+          }
+        }
+      }
+
+      if (state.lastDailyReset !== today) {
+        state.chores.forEach(c => {
+          if (c.cadence === 'daily') c.done = false;
+          if ((c.cadence === 'weekly' || c.cadence === 'yearly') && !c.done) {
+            c.overdueDays = Math.min(10, (c.overdueDays || 0) + 1);
+          }
+        });
+        state.lastDailyReset = today;
+      }
+
+      if (state.lastWeeklyReset !== thisWeek) {
+        state.chores.forEach(c => {
+          if (c.cadence === 'weekly') {
+            c.done = false;
+            c.overdueDays = 0;
+          }
+        });
+        state.lastWeeklyReset = thisWeek;
+      }
+
+      if (state.lastYearlyReset !== thisYear) {
+        state.chores.forEach(c => {
+          if (c.cadence === 'yearly') {
+            c.done = false;
+            c.overdueDays = 0;
+          }
+        });
+        state.lastYearlyReset = thisYear;
+      }
+
+      saveState();
+    }
+
+    function haptic(pattern = 20) {
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate(pattern); } catch {}
+      }
+    }
+
+    function playTone(type = 'coin') {
+      if (!state.soundOn) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const playNote = (freq, start, dur, wave = 'sine', gainVal = 0.14) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(gainVal, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === 'coin') {
+          playNote(660, now, 0.11, 'triangle', 0.15);
+          playNote(990, now + 0.06, 0.22, 'sine', 0.14);
+        } else if (type === 'jackpot') {
+          [523, 659, 784, 1046].forEach((f, i) => playNote(f, now + i * 0.07, 0.28, 'triangle', 0.15));
+        } else if (type === 'sad') {
+          playNote(280, now, 0.16, 'sawtooth', 0.06);
+          playNote(210, now + 0.12, 0.22, 'sawtooth', 0.06);
+        } else if (type === 'wise') {
+          playNote(440, now, 0.14, 'sine', 0.1);
+          playNote(554, now + 0.08, 0.2, 'sine', 0.1);
+        }
+      } catch {}
+    }
+
+    function popCoins(text, x = window.innerWidth / 2, y = window.innerHeight * 0.35) {
+      const el = document.createElement('div');
+      el.className = 'coin-pop';
+      el.textContent = text;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function burstConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38d6ff', '#ffc436', '#22f59a', '#ffffff', '#ff7aa2'];
+      const parts = Array.from({ length: 46 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.36,
+        vx: (Math.random() - 0.5) * 11,
+        vy: (Math.random() - 0.8) * 11,
+        size: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 55
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.life -= 1;
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life / 55);
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    }
+
+    function setRobotMood(mood, speechHtml = '', actionsHtml = '') {
+      const face = document.getElementById('robotFace');
+      const badge = document.getElementById('robotBadge');
+      const speech = document.getElementById('robotSpeech');
+      const speechText = document.getElementById('robotSpeechText');
+      const speechActions = document.getElementById('robotSpeechActions');
+
+      speech.classList.remove('state-happy', 'state-sad', 'state-wise');
+
+      if (mood === 'idle') {
+        face.innerHTML = `
+          <rect x="69" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+          <rect x="96" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+        `;
+        badge.textContent = 'Tap for Tip';
+        badge.style.color = '#38d6ff';
+        speech.classList.remove('visible');
+        return;
+      }
+
+      if (mood === 'happy') {
+        face.innerHTML = `
+          <path d="M68,68 Q75,60 82,68" stroke="#22f59a" stroke-width="3.6" stroke-linecap="round" fill="none" />
+          <path d="M98,68 Q105,60 112,68" stroke="#22f59a" stroke-width="3.6" stroke-linecap="round" fill="none" />
+          <path d="M75,84 Q90,96 105,84" stroke="#22f59a" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        `;
+        badge.textContent = 'Momentum +';
+        badge.style.color = '#22f59a';
+        speech.classList.add('state-happy');
+      } else if (mood === 'sad') {
+        face.innerHTML = `
+          <line x1="68" y1="64" x2="82" y2="70" stroke="#ff4d6d" stroke-width="3.5" stroke-linecap="round" />
+          <line x1="112" y1="64" x2="98" y2="70" stroke="#ff4d6d" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M76,91 Q90,80 104,91" stroke="#ff4d6d" stroke-width="3.5" stroke-linecap="round" fill="none" />
+        `;
+        badge.textContent = 'Friction Detected';
+        badge.style.color = '#ff4d6d';
+        speech.classList.add('state-sad');
+      } else if (mood === 'wise') {
+        face.innerHTML = `
+          <circle cx="75" cy="69" r="10.5" stroke="#4ea8ff" stroke-width="2.6" fill="rgba(78,168,255,0.14)" />
+          <circle cx="105" cy="69" r="10.5" stroke="#4ea8ff" stroke-width="2.6" fill="rgba(78,168,255,0.14)" />
+          <line x1="85.5" y1="69" x2="94.5" y2="69" stroke="#4ea8ff" stroke-width="2.4" />
+          <circle cx="75" cy="69" r="2.2" fill="#9bd1ff" />
+          <circle cx="105" cy="69" r="2.2" fill="#9bd1ff" />
+          <path d="M78,86 Q90,94 102,86" stroke="#4ea8ff" stroke-width="3" stroke-linecap="round" fill="none" />
+        `;
+        badge.textContent = 'Wise Mode';
+        badge.style.color = '#4ea8ff';
+        speech.classList.add('state-wise');
+      }
+
+      if (speechHtml) {
+        speechText.innerHTML = speechHtml;
+        speechActions.innerHTML = actionsHtml;
+        speech.classList.add('visible');
+      }
+    }
+
+    const ADVICE_LIBRARY = {
+      weight: [
+        "Stop relying on evening willpower. Decide tomorrow's meals while you are full, pre-log them, and remove decision points when you are tired.",
+        'Track the daily calorie floor and protein target rather than waiting on the scale. Body weight fluctuates by 2 to 4 pounds in water alone, so judge your week by process compliance.',
+        'Engineer friction into snacking and remove it from movement: keep high-protein defaults at eye level and put shoes by the door before you sit down.'
+      ],
+      clean: [
+        'Never clean a whole room in your head. Pick one category only: first gather every bit of rubbish, then dishes, then flat surfaces. Single-pass sorting beats overwhelm.',
+        'Pair the chore with a high-value audiobook or podcast you are only allowed to listen to while your hands are busy (temptation bundling).',
+        'Set a visible 8-minute timer and try to beat the clock. Time-boxing converts an open-ended slog into a finite sprint.'
+      ],
+      writing: [
+        'Separate drafting from judging. Write the worst possible version for 15 minutes without touching backspace; editing a bad page is ten times faster than staring at a blank one.',
+        'End every session mid-sentence or with one bullet note of what comes next (the Hemingway bridge), so tomorrow starts with zero cold-start friction.',
+        'Anchor writing to a physical cue rather than a mood: same seat, same notebook or file, first 5 minutes mandatory before you are allowed to stop.'
+      ],
+      admin: [
+        'Procrastination on admin is usually hidden ambiguity. Write down the exact physical first micro-step (e.g., "open the login page and copy the reference number") and do only that.',
+        'Batch low-energy admin into one 15-minute Blitz block right after a routine trigger like lunch, instead of letting it leak anxiety across your whole day.'
+      ],
+      general: [
+        'Shrink the starting threshold until it feels almost absurdly easy. Your brain resists the transition cost, not the work itself; once you cross 90 seconds, inertia flips to your side.',
+        'Use an "If-Then" implementation intention: decide the exact time and place ("When I finish dinner, I will immediately do 5 minutes of X"). Specific triggers double follow-through.',
+        'Look at the friction point right before the task. If you keep avoiding it, ask what single annoying setup step is blocking you and eliminate that step tonight.',
+        'Treat perfectionism as disguised procrastination. Aim for a 70% version completed today rather than a 100% version postponed indefinitely.'
+      ]
+    };
+
+    function getAdviceForTopic(topic) {
+      const t = (topic || '').toLowerCase();
+      let pool = ADVICE_LIBRARY.general;
+      if (/stone|weight|lose|run|10k|gym|walk|fit|diet|health/.test(t)) pool = ADVICE_LIBRARY.weight;
+      else if (/clean|kitchen|tidy|wash|laundry|vacuum|hoover|bin|dish|room|reset/.test(t)) pool = ADVICE_LIBRARY.clean;
+      else if (/write|poem|poetry|book|novel|draft|study|latin|learn/.test(t)) pool = ADVICE_LIBRARY.writing;
+      else if (/bill|email|admin|audit|car|tax|sheet|organise|organize|pay/.test(t)) pool = ADVICE_LIBRARY.admin;
+
+      const text = pool[adviceIndex % pool.length];
+      adviceIndex += 1;
+      return text;
+    }
+
+    function getActiveMultiplier() {
+      const now = Date.now();
+      let combo = 1.0;
+      if (now - state.lastCompletionTs <= 30 * 60 * 1000 && state.comboCount > 0) {
+        combo = Math.min(2.0, 1 + state.comboCount * 0.25);
+      } else {
+        state.comboCount = 0;
+      }
+      const blitz = now < state.blitzUntil ? 1.5 : 1.0;
+      const booster = now < state.boosterUntil ? 2.0 : 1.0;
+      return { combo, blitz, booster, total: Number((combo * blitz * booster).toFixed(2)) };
+    }
+
+    function getChorePayout(chore) {
+      const agingBonus = (chore.cadence === 'weekly' || chore.cadence === 'yearly')
+        ? Math.min(1.0, (chore.overdueDays || 0) * 0.1)
+        : 0;
+      const baseWithAging = Math.round(chore.coins * (1 + agingBonus));
+      const mult = getActiveMultiplier();
+      return {
+        agingPct: Math.round(agingBonus * 100),
+        finalCoins: Math.round(baseWithAging * mult.total)
+      };
+    }
+
+    function awardCoins(amount, popLabel, ev) {
+      state.coins += amount;
+      const today = dateKey();
+      if (state.lastActiveDate !== today || state.streak === 0) {
+        state.streak = Math.max(1, state.streak + (state.lastActiveDate === today ? 0 : 1));
+        state.lastActiveDate = today;
+      }
+      saveState();
+      renderAll();
+      const x = ev ? ev.clientX : window.innerWidth / 2;
+      const y = ev ? ev.clientY : window.innerHeight * 0.32;
+      popCoins(popLabel || `+${amount}c`, x, y);
+    }
+
+    function resetVaultModalUI() {
+      document.getElementById('vaultScratchBox').innerHTML = `
+        <div style="font-size:34px;margin-bottom:6px">🔐</div>
+        <div style="font-weight:700;font-size:15px">Tap to Decrypt Vault</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">Coins, 2x Booster, or a Custom Mini-Treat</div>
+      `;
+    }
+
+    function toggleChore(id, ev) {
+      const chore = state.chores.find(c => c.id === id);
+      if (!chore) return;
+
+      if (chore.done) {
+        chore.done = false;
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const { finalCoins } = getChorePayout(chore);
+      chore.done = true;
+      chore.overdueDays = 0;
+      state.comboCount = Math.min(4, (Date.now() - state.lastCompletionTs <= 30 * 60 * 1000 ? state.comboCount : 0) + 1);
+      state.lastCompletionTs = Date.now();
+
+      state.vaultProgress += 1;
+      if (state.vaultProgress >= 3) {
+        state.vaultProgress = 0;
+        state.vaultReady = true;
+      }
+
+      playTone('coin');
+      haptic([20, 30, 35]);
+      burstConfetti();
+      awardCoins(finalCoins, `+${finalCoins}c`, ev);
+
+      setRobotMood(
+        'happy',
+        `<strong>Nice work on "${escapeHtml(chore.title)}".</strong> Banked <strong>+${finalCoins}c</strong>. Keep the chain alive while your multiplier is hot.`,
+        `<button class="btn btn-sm" onclick="setRobotMood('idle')">Dismiss</button>`
+      );
+
+      if (state.vaultReady) {
+        resetVaultModalUI();
+        setTimeout(() => openModal('modalVault'), 550);
+      }
+    }
+
+    function triggerProcrastinated(choreId) {
+      const chore = state.chores.find(c => c.id === choreId);
+      if (!chore) return;
+      playTone('sad');
+      haptic([60, 40, 60]);
+      switchTab('future');
+      const tip = getAdviceForTopic(chore.title);
+      currentLiveAdvice = { topic: chore.title, text: tip };
+      setRobotMood(
+        'sad',
+        `<strong>Procrastinated on "${escapeHtml(chore.title)}".</strong> No guilt, just diagnose the friction: ${escapeHtml(tip)}`,
+        `<button class="btn btn-sm btn-primary" onclick="switchToWiseFromCurrent()">👓 Switch to Wise Mode</button>
+         <button class="btn btn-sm btn-crimson" onclick="saveCurrentAdvice()">♥ Save Tip</button>
+         <button class="btn btn-sm" onclick="setRobotMood('idle')">Dismiss</button>`
+      );
+    }
+
+    function showWiseAdviceFor(topic) {
+      playTone('wise');
+      haptic(18);
+      const tip = getAdviceForTopic(topic);
+      currentLiveAdvice = { topic, text: tip };
+      switchTab('future');
+      setRobotMood(
+        'wise',
+        `<strong>Tactical Tip (${escapeHtml(topic)}):</strong><br>${escapeHtml(tip)}`,
+        `<button class="btn btn-sm btn-crimson" onclick="saveCurrentAdvice()">♥ Heart to Wisdom Bank</button>
+         <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(topic)}')">Another Tip</button>
+         <button class="btn btn-sm" onclick="setRobotMood('idle')">Close</button>`
+      );
+    }
+
+    window.switchToWiseFromCurrent = function () {
+      if (!currentLiveAdvice) return;
+      playTone('wise');
+      setRobotMood(
+        'wise',
+        `<strong>Unblock Plan (${escapeHtml(currentLiveAdvice.topic)}):</strong><br>${escapeHtml(currentLiveAdvice.text)}`,
+        `<button class="btn btn-sm btn-crimson" onclick="saveCurrentAdvice()">♥ Heart to Wisdom Bank</button>
+         <button class="btn btn-sm" onclick="setRobotMood('idle')">Got it</button>`
+      );
+    };
+
+    window.saveCurrentAdvice = function () {
+      if (!currentLiveAdvice) return;
+      const exists = state.wisdom.some(w => w.text === currentLiveAdvice.text);
+      if (!exists) {
+        state.wisdom.unshift({
+          id: 'w_' + Date.now(),
+          topic: currentLiveAdvice.topic,
+          text: currentLiveAdvice.text,
+          reused: 0
+        });
+        saveState();
+        renderWisdom();
+      }
+      playTone('coin');
+      popCoins('Saved ♥');
+    };
+
+    function renderAll() {
+      document.getElementById('coinCount').textContent = state.coins.toLocaleString();
+      document.getElementById('streakNum').textContent = state.streak;
+      document.getElementById('shieldNum').textContent = state.shields;
+      document.getElementById('toggleSoundBtn').textContent = `Sound Effects: ${state.soundOn ? 'ON' : 'OFF'}`;
+
+      renderGoals();
+      renderChores();
+      renderShop();
+      renderWisdom();
+    }
+
+    function getFeaturedGoal() {
+      return state.goals.find(g => g.id === state.selectedGoalId && !g.achieved)
+        || state.goals.find(g => !g.achieved)
+        || state.goals[0];
+    }
+
+    function renderGoals() {
+      const fg = getFeaturedGoal();
+      if (fg) {
+        state.selectedGoalId = fg.id;
+        document.getElementById('fgTitle').textContent = fg.title;
+        document.getElementById('fgSub').textContent = fg.subtitle || 'Keep building your future self.';
+        document.getElementById('fgProgText').textContent = `${fg.progress} / 100`;
+        document.getElementById('fgProgBar').style.width = `${Math.min(100, fg.progress)}%`;
+        document.getElementById('fgReward').textContent = fg.reward.toLocaleString();
+        updateCountdown();
+      }
+
+      const dailyTotal = state.chores.filter(c => c.cadence === 'daily').length;
+      const dailyDone = state.chores.filter(c => c.cadence === 'daily' && c.done).length;
+      const titleEl = document.getElementById('statusTitle');
+      const descEl = document.getElementById('statusDesc');
+      if (dailyDone > 0) {
+        titleEl.textContent = "You're on track!";
+        descEl.textContent = `${dailyDone} of ${dailyTotal} daily chores cleared. Future you is counting on it.`;
+      } else {
+        titleEl.textContent = "Ready for today's first win?";
+        descEl.textContent = `Tap here to clear a Present Self chore and ignite your ${state.streak}d streak.`;
+      }
+
+      const list = document.getElementById('goalsList');
+      list.innerHTML = state.goals.map(g => {
+        const daysLeft = Math.max(0, Math.floor((new Date(g.targetISO) - Date.now()) / 86400000));
+        return `
+          <div class="goal-mini ${g.id === state.selectedGoalId ? 'selected' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+              <div>
+                <div style="font-weight:700;font-size:15px">${escapeHtml(g.title)} ${g.achieved ? '🏆' : ''}</div>
+                <div style="font-size:12px;color:var(--text-sub)">${daysLeft}d left · ${g.progress}% · Jackpot ${g.reward}c</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm" onclick="selectGoal('${g.id}')">Focus</button>
+                <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(g.title)}')">👓</button>
+                <button class="btn btn-sm btn-crimson" onclick="deleteGoal('${g.id}')">✕</button>
+              </div>
+            </div>
+            <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${g.progress}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCountdown() {
+      const fg = getFeaturedGoal();
+      if (!fg) return;
+      const diff = Math.max(0, new Date(fg.targetISO).getTime() - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hrs = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cdDays').textContent = days;
+      document.getElementById('cdClock').textContent =
+        `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const blitzBox = document.getElementById('blitzBox');
+      const blitzVal = document.getElementById('blitzVal');
+      const blitzSub = document.getElementById('blitzSub');
+      const now = Date.now();
+      if (now < state.blitzUntil) {
+        const rem = state.blitzUntil - now;
+        const bm = Math.floor(rem / 60000);
+        const bs = Math.floor((rem % 60000) / 1000);
+        blitzBox.classList.add('blitz-active');
+        blitzVal.textContent = `${String(bm).padStart(2, '0')}:${String(bs).padStart(2, '0')}`;
+        blitzSub.textContent = '1.5x active on all chores!';
+      } else {
+        blitzBox.classList.remove('blitz-active');
+        if (state.lastBlitzDate === dateKey()) {
+          blitzVal.textContent = 'Used Today';
+          blitzSub.textContent = 'Resets tomorrow';
+        } else {
+          blitzVal.textContent = 'Start Blitz';
+          blitzSub.textContent = 'Once per day 1.5x boost';
+        }
+      }
+    }
+
+    function renderChores() {
+      const pin = state.rewards.find(r => r.id === state.pinnedRewardId) || state.rewards[0];
+      if (pin) {
+        const pct = Math.min(100, Math.round((state.coins / pin.cost) * 100));
+        const away = Math.max(0, pin.cost - state.coins);
+        document.getElementById('pinName').textContent = pin.title;
+        document.getElementById('pinNums').textContent = away === 0 ? 'Ready to claim!' : `${away}c away`;
+        document.getElementById('pinBar').style.width = `${pct}%`;
+      }
+
+      const mult = getActiveMultiplier();
+      document.getElementById('comboVal').textContent = `${mult.total}x`;
+      document.getElementById('comboTimerText').textContent = mult.booster > 1
+        ? '2x Vault Booster active!'
+        : (state.comboCount > 0 ? `Combo ${mult.combo}x active` : 'Chain chores within 30m');
+
+      document.getElementById('vaultCount').textContent = state.vaultReady ? 'READY!' : `${state.vaultProgress} / 3`;
+      document.getElementById('openVaultBtn').style.display = state.vaultReady ? 'inline-flex' : 'none';
+
+      const cad = state.activeCadence;
+      document.getElementById('choreListHeading').textContent = `${cad.charAt(0).toUpperCase() + cad.slice(1)} Chores`;
+      const filtered = state.chores.filter(c => c.cadence === cad);
+
+      const list = document.getElementById('choresList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="glass-card" style="text-align:center;color:var(--text-sub)">No ${cad} chores yet. Tap + Add Chore above.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const { agingPct, finalCoins } = getChorePayout(c);
+        return `
+          <div class="chore-item ${c.done ? 'done' : ''}">
+            <div class="chore-top">
+              <button class="check-circle" onclick="toggleChore('${c.id}', event)" aria-label="Complete chore">${c.done ? '✓' : ''}</button>
+              <div class="chore-info">
+                <div class="chore-name">${escapeHtml(c.title)}</div>
+                <div class="chore-meta">
+                  <span style="color:var(--gold);font-weight:700">+${finalCoins}c</span>
+                  ${agingPct > 0 && !c.done ? `<span class="bounty-pill">🔥 Aging +${agingPct}%</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="chore-actions">
+              ${!c.done ? `<button class="btn btn-sm btn-crimson" onclick="triggerProcrastinated('${c.id}')">Procrastinated</button>` : ''}
+              <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(c.title)}')">👓 Tip</button>
+              <button class="btn btn-sm" onclick="deleteChore('${c.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderShop() {
+      const list = document.getElementById('shopList');
+      list.innerHTML = state.rewards.map(r => {
+        const pct = Math.min(100, Math.round((state.coins / r.cost) * 100));
+        const isPinned = state.pinnedRewardId === r.id;
+        return `
+          <div class="shop-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+              <div>
+                <div style="font-weight:700;font-size:15px">${escapeHtml(r.title)}</div>
+                <div style="font-size:12px;color:var(--gold);font-weight:600">${r.cost} coins</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm ${isPinned ? 'btn-emerald' : ''}" onclick="pinReward('${r.id}')">${isPinned ? 'Pinned' : 'Pin'}</button>
+                <button class="btn btn-sm btn-gold" onclick="redeemReward('${r.id}')">Redeem</button>
+                <button class="btn btn-sm" onclick="deleteReward('${r.id}')">✕</button>
+              </div>
+            </div>
+            <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const vList = document.getElementById('vouchersList');
+      if (!state.vouchers.length) {
+        vList.innerHTML = `<div class="glass-card" style="color:var(--text-sub);font-size:13px">Redeemed rewards appear here as usable vouchers.</div>`;
+      } else {
+        vList.innerHTML = state.vouchers.map(v => `
+          <div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:rgba(34,245,154,0.4)">
+            <div>
+              <div style="font-weight:700">🎟️ ${escapeHtml(v.title)}</div>
+              <div style="font-size:11.5px;color:var(--text-sub)">Claimed ${v.date}</div>
+            </div>
+            <button class="btn btn-sm btn-emerald" onclick="useVoucher('${v.id}')">Use Now</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('miniTreatsInput').value = state.miniTreats.join(', ');
+    }
+
+    function renderWisdom() {
+      const list = document.getElementById('wisdomList');
+      if (!state.wisdom.length) {
+        list.innerHTML = `<div class="glass-card" style="color:var(--text-sub);font-size:13px">Heart any advice you like and it stays here permanently. Tap reuse anytime you apply it for +1c.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.wisdom.map(w => `
+        <div class="wisdom-item">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--cyan)">${escapeHtml(w.topic)}</span>
+            <span style="font-size:11.5px;color:var(--text-sub)">Reused ${w.reused}×</span>
+          </div>
+          <div class="wisdom-quote">${escapeHtml(w.text)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-gold" onclick="reuseWisdom('${w.id}', event)">I thought of / reused this (+1c)</button>
+            <button class="btn btn-sm btn-crimson" onclick="deleteWisdom('${w.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.selectGoal = id => { state.selectedGoalId = id; saveState(); renderGoals(); };
+    window.deleteGoal = id => {
+      if (state.goals.length <= 1) return alert('Keep at least one Future Self goal.');
+      state.goals = state.goals.filter(g => g.id !== id);
+      saveState(); renderGoals();
+    };
+    window.deleteChore = id => { state.chores = state.chores.filter(c => c.id !== id); saveState(); renderChores(); };
+    window.pinReward = id => { state.pinnedRewardId = id; saveState(); renderAll(); };
+    window.deleteReward = id => { state.rewards = state.rewards.filter(r => r.id !== id); saveState(); renderAll(); };
+    window.redeemReward = id => {
+      const r = state.rewards.find(x => x.id === id);
+      if (!r) return;
+      if (state.coins < r.cost) return alert(`You need ${r.cost - state.coins} more coins.`);
+      state.coins -= r.cost;
+      state.vouchers.unshift({ id: 'v_' + Date.now(), title: r.title, date: dateKey() });
+      playTone('jackpot');
+      burstConfetti();
+      saveState(); renderAll();
+    };
+    window.useVoucher = id => {
+      state.vouchers = state.vouchers.filter(v => v.id !== id);
+      playTone('coin');
+      saveState(); renderShop();
+    };
+    window.reuseWisdom = (id, ev) => {
+      const w = state.wisdom.find(x => x.id === id);
+      if (!w) return;
+      w.reused += 1;
+      playTone('coin');
+      haptic(18);
+      awardCoins(1, '+1c', ev);
+    };
+    window.deleteWisdom = id => {
+      state.wisdom = state.wisdom.filter(w => w.id !== id);
+      saveState(); renderWisdom();
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    window.closeModal = id => document.getElementById(id).classList.remove('open');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeCadence = btn.dataset.cadence;
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        saveState(); renderChores();
+      });
+    });
+
+    document.getElementById('coinPillBtn').addEventListener('click', () => switchTab('shop'));
+    document.getElementById('statusBanner').addEventListener('click', () => switchTab('present'));
+    document.getElementById('robotStage').addEventListener('click', () => {
+      const fg = getFeaturedGoal();
+      showWiseAdviceFor(fg ? fg.title : 'Staying consistent');
+    });
+
+    document.getElementById('stepGoalBtn').addEventListener('click', ev => {
+      const fg = getFeaturedGoal();
+      if (!fg || fg.achieved) return;
+      fg.progress = Math.min(100, fg.progress + 5);
+      playTone('coin');
+      haptic(20);
+      awardCoins(15, '+15c Step', ev);
+      setRobotMood('happy', `<strong>Progress logged on "${escapeHtml(fg.title)}" (${fg.progress}%).</strong> +15c momentum bonus.`);
+    });
+
+    function extendGoal(days, cost) {
+      const fg = getFeaturedGoal();
+      if (!fg) return;
+      if (state.coins < cost) return alert(`Need ${cost - state.coins} more coins to extend.`);
+      state.coins -= cost;
+      fg.targetISO = new Date(new Date(fg.targetISO).getTime() + days * 86400000).toISOString();
+      playTone('wise');
+      saveState(); renderAll();
+      popCoins(`+${days}d`);
+    }
+    document.getElementById('extend7Btn').addEventListener('click', () => extendGoal(7, 50));
+    document.getElementById('extend30Btn').addEventListener('click', () => extendGoal(30, 150));
+
+    document.getElementById('achieveGoalBtn').addEventListener('click', ev => {
+      const fg = getFeaturedGoal();
+      if (!fg || fg.achieved) return;
+      if (!confirm(`Mark "${fg.title}" as ACHIEVED and claim +${fg.reward} coins?`)) return;
+      fg.progress = 100;
+      fg.achieved = true;
+      playTone('jackpot');
+      haptic([40, 40, 80]);
+      burstConfetti();
+      awardCoins(fg.reward, `+${fg.reward}c JACKPOT!`, ev);
+      setRobotMood('happy', `<strong>Goal Achieved: ${escapeHtml(fg.title)}!</strong> Massive +${fg.reward.toLocaleString()}c payout unlocked.`);
+    });
+
+    document.getElementById('blitzBox').addEventListener('click', () => {
+      if (Date.now() < state.blitzUntil) return;
+      if (state.lastBlitzDate === dateKey()) return alert("You already used today's 15-Minute Blitz.");
+      state.blitzUntil = Date.now() + 15 * 60 * 1000;
+      state.lastBlitzDate = dateKey();
+      playTone('jackpot');
+      haptic([30, 30, 50]);
+      saveState();
+      updateCountdown();
+      renderChores();
+    });
+
+    document.getElementById('openVaultBtn').addEventListener('click', () => {
+      resetVaultModalUI();
+      openModal('modalVault');
+    });
+    document.getElementById('vaultScratchBox').addEventListener('click', () => {
+      if (!state.vaultReady) return;
+      state.vaultReady = false;
+      const roll = Math.random();
+      let resultHtml = '';
+      if (roll < 0.45) {
+        const bonus = [40, 60, 85, 120][Math.floor(Math.random() * 4)];
+        state.coins += bonus;
+        resultHtml = `<div style="font-size:32px">🪙</div><div style="font-weight:800;font-size:19px;color:var(--gold)">+${bonus} Bonus Coins!</div>`;
+      } else if (roll < 0.75) {
+        state.boosterUntil = Date.now() + 30 * 60 * 1000;
+        resultHtml = `<div style="font-size:32px">⚡</div><div style="font-weight:800;font-size:18px;color:var(--cyan)">2x Coin Booster (30 mins)!</div>`;
+      } else {
+        const treat = state.miniTreats[Math.floor(Math.random() * state.miniTreats.length)] || 'Guilt-free 15-minute break';
+        state.vouchers.unshift({ id: 'v_' + Date.now(), title: 'Vault Drop: ' + treat, date: dateKey() });
+        resultHtml = `<div style="font-size:32px">🎁</div><div style="font-weight:800;font-size:17px;color:var(--emerald)">Mini-Treat Unlocked!</div><div style="font-size:13px;margin-top:4px">${escapeHtml(treat)}</div>`;
+      }
+      document.getElementById('vaultScratchBox').innerHTML = resultHtml;
+      playTone('jackpot');
+      haptic([30, 40, 70]);
+      burstConfetti();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('buyShieldBtn').addEventListener('click', () => {
+      if (state.coins < 120) return alert('You need 120 coins for a Streak Shield.');
+      state.coins -= 120;
+      state.shields += 1;
+      playTone('coin');
+      saveState(); renderAll();
+      popCoins('🛡️ +1');
+    });
+
+    document.getElementById('saveMiniTreatsBtn').addEventListener('click', () => {
+      const items = document.getElementById('miniTreatsInput').value
+        .split(',').map(s => s.trim()).filter(Boolean);
+      if (items.length) state.miniTreats = items;
+      saveState();
+      popCoins('Saved');
+    });
+
+    function askLiveAdvice() {
+      const topic = document.getElementById('adviceTopicInput').value.trim() || 'Getting started';
+      const text = getAdviceForTopic(topic);
+      currentLiveAdvice = { topic, text };
+      document.getElementById('liveAdviceTag').textContent = `Advice for: ${topic}`;
+      document.getElementById('liveAdviceText').textContent = text;
+      document.getElementById('liveAdviceBox').style.display = 'block';
+      playTone('wise');
+      setRobotMood('wise');
+    }
+    document.getElementById('askAdviceBtn').addEventListener('click', askLiveAdvice);
+    document.getElementById('anotherAdviceBtn').addEventListener('click', askLiveAdvice);
+    document.getElementById('heartAdviceBtn').addEventListener('click', () => window.saveCurrentAdvice());
+
+    document.getElementById('openAddGoalBtn').addEventListener('click', () => {
+      document.getElementById('gDateIn').value = dateKey(new Date(Date.now() + 90 * 86400000));
+      openModal('modalGoal');
+    });
+    document.getElementById('saveGoalBtn').addEventListener('click', () => {
+      const title = document.getElementById('gTitleIn').value.trim();
+      const subtitle = document.getElementById('gSubIn').value.trim();
+      const dateVal = document.getElementById('gDateIn').value;
+      const reward = Math.max(50, Number(document.getElementById('gRewardIn').value) || 1000);
+      if (!title || !dateVal) return alert('Enter a title and target date.');
+      const id = 'g_' + Date.now();
+      state.goals.unshift({
+        id, title, subtitle: subtitle || 'One step closer every day.',
+        targetISO: new Date(dateVal + 'T23:59:59').toISOString(),
+        progress: 0, reward, achieved: false
+      });
+      state.selectedGoalId = id;
+      document.getElementById('gTitleIn').value = '';
+      document.getElementById('gSubIn').value = '';
+      saveState(); renderGoals(); closeModal('modalGoal');
+    });
+
+    document.getElementById('openAddChoreBtn').addEventListener('click', () => {
+      document.getElementById('cCadenceIn').value = state.activeCadence;
+      openModal('modalChore');
+    });
+    document.getElementById('saveChoreBtn').addEventListener('click', () => {
+      const title = document.getElementById('cTitleIn').value.trim();
+      const cadence = document.getElementById('cCadenceIn').value;
+      const coins = Math.max(5, Number(document.getElementById('cCoinsIn').value) || 20);
+      if (!title) return alert('Enter a chore name.');
+      state.chores.push({ id: 'c_' + Date.now(), title, cadence, coins, done: false, overdueDays: 0 });
+      document.getElementById('cTitleIn').value = '';
+      saveState(); renderChores(); closeModal('modalChore');
+    });
+
+    document.getElementById('openAddRewardBtn').addEventListener('click', () => openModal('modalReward'));
+    document.getElementById('saveRewardBtn').addEventListener('click', () => {
+      const title = document.getElementById('rTitleIn').value.trim();
+      const cost = Math.max(10, Number(document.getElementById('rCostIn').value) || 200);
+      if (!title) return alert('Enter a reward name.');
+      state.rewards.push({ id: 'r_' + Date.now(), title, cost });
+      document.getElementById('rTitleIn').value = '';
+      saveState(); renderAll(); closeModal('modalReward');
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', () => openModal('modalSettings'));
+    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveState(); renderAll();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `future-self-backup-${dateKey()}.json`;
+      a.click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...clone(DEFAULT_STATE), ...JSON.parse(reader.result) };
+          saveState(); renderAll(); closeModal('modalSettings');
+          alert('Backup restored.');
+        } catch {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      if (!confirm('Reset all chores, goals, coins, and wisdom?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = clone(DEFAULT_STATE);
+      saveState(); renderAll(); closeModal('modalSettings');
+    });
+
+    runScheduleChecks();
+    renderAll();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
