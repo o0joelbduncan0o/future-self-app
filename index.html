@@ -11,6 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.png" type="image/png" />
   <title>Future Self</title>
+  <meta name="future-self-version" content="2" />
   <style>
     :root {
       --bg-deep: #040b18;
@@ -168,6 +169,13 @@
       font-size: 13px;
     }
 
+    .coin-icon svg { width: 100%; height: 100%; }
+    .goal-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:7px; }
+    .form-hint { font-size:12px; line-height:1.4; color:var(--text-sub); }
+    .form-field { display:grid; gap:4px; font-size:12px; color:var(--text-sub); }
+    .mini-treat-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .reward-suggestion { margin-top:12px; border-top:1px solid var(--card-border); padding-top:12px; }
+    [hidden] { display:none !important; }
     .coin-count {
       font-size: 17px;
       font-weight: 700;
@@ -591,6 +599,7 @@
       margin-bottom: 12px;
     }
 
+    .seg-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .seg-btn {
       padding: 8px 6px;
       border: none;
@@ -861,7 +870,7 @@
         <button class="chip chip-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
       </div>
       <button class="coin-pill" id="coinPillBtn" aria-label="Open Reward Shop">
-        <span class="coin-icon">$</span>
+        <span class="coin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff1aa"/><circle cx="12" cy="12" r="8" fill="none" stroke="#a45a0b" stroke-width="0.9"/><path d="M12 6.5l1.65 3.3 3.65.55-2.65 2.6.63 3.65L12 14.87l-3.28 1.73.63-3.65-2.65-2.6 3.65-.55z" fill="#8b4d07" stroke="#ffe08b" stroke-width="0.4"/></svg></span>
         <span class="coin-count" id="coinCount">1,840</span>
         <span class="coin-plus">+</span>
       </button>
@@ -1071,6 +1080,7 @@
       <div class="seg-tabs">
         <button class="seg-btn active" data-cadence="daily">Daily</button>
         <button class="seg-btn" data-cadence="weekly">Weekly</button>
+        <button class="seg-btn" data-cadence="monthly">Monthly</button>
         <button class="seg-btn" data-cadence="yearly">Yearly</button>
       </div>
 
@@ -1110,9 +1120,24 @@
         <h2>Mystery Vault Mini-Treats</h2>
       </div>
       <div class="glass-card">
-        <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:8px">Random mini-treats that can drop from your 3-chore Mystery Vault (comma separated):</div>
-        <textarea id="miniTreatsInput" rows="2"></textarea>
-        <button class="btn btn-sm btn-primary" id="saveMiniTreatsBtn" style="margin-top:8px">Save Mini-Treats</button>
+        <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:8px">Small rewards that can drop from your Mystery Vault. Put one on each line:</div>
+        <textarea id="miniTreatsInput" rows="3" aria-label="Mystery Vault mini-treats"></textarea>
+        <div class="mini-treat-tools">
+          <button class="btn btn-sm btn-primary" id="saveMiniTreatsBtn">Save Mini-Treats</button>
+          <button class="btn btn-sm btn-gold" id="suggestTreatBtn">Suggest a Small Reward</button>
+        </div>
+        <div class="form-hint" id="treatStatus" role="status"></div>
+        <div id="rewardSuggestion" class="reward-suggestion form-grid" hidden>
+          <label class="form-field">What are you in the mood for?
+            <select id="rewardMood"><option value="any">Surprise me</option><option value="quiet">Quiet break</option><option value="creative">Something creative</option><option value="fun">A bit of fun</option></select>
+          </label>
+          <label class="form-field">Reward idea (you can edit it)<input id="suggestedTreat" type="text" maxlength="160" /></label>
+          <div class="mini-treat-tools">
+            <button class="btn btn-sm" id="anotherTreatBtn">Another idea</button>
+            <button class="btn btn-sm btn-emerald" id="addSuggestedTreatBtn">Save to Mini-Treats</button>
+          </div>
+          <p class="form-hint">Ideas are free to try. Saving adds one to your Vault list without spending coins.</p>
+        </div>
       </div>
     </section>
 
@@ -1171,7 +1196,7 @@
   <!-- MODAL: ADD GOAL -->
   <div class="modal-backdrop" id="modalGoal">
     <div class="modal-card">
-      <h3 style="margin-bottom:10px">New Long-Term Goal</h3>
+      <h3 id="goalFormHeading" style="margin-bottom:10px">New Long-Term Goal</h3>
       <div class="form-grid">
         <input type="text" id="gTitleIn" placeholder="Goal title (e.g., Run a 10K)" />
         <input type="text" id="gSubIn" placeholder="Motivation line (e.g., Stronger every week)" />
@@ -1196,17 +1221,26 @@
   <!-- MODAL: ADD CHORE -->
   <div class="modal-backdrop" id="modalChore">
     <div class="modal-card">
-      <h3 style="margin-bottom:10px">Add Present Chore</h3>
+      <h3 id="choreFormHeading" style="margin-bottom:10px">Add Present Chore</h3>
       <div class="form-grid">
         <input type="text" id="cTitleIn" placeholder="Chore name (e.g., Clear kitchen surfaces)" />
         <div class="form-row-2">
-          <select id="cCadenceIn">
+          <select id="cCadenceIn" aria-label="Repeat frequency">
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
             <option value="yearly">Yearly</option>
           </select>
           <input type="number" id="cCoinsIn" value="25" min="5" step="5" placeholder="Coins" />
         </div>
+        <div id="choreScheduleFields" class="form-grid" hidden>
+          <div class="form-row-2">
+            <label class="form-field" id="dueMonthLabel" hidden>Due month<select id="cMonthIn"></select></label>
+            <label class="form-field">Due by<select id="cDueIn"></select></label>
+          </div>
+          <label class="form-field">Reset each time<select id="cResetIn"><option value="calendar">At the start of the next calendar period</option><option value="afterDue">The day after it’s due</option></select></label>
+        </div>
+        <p id="choreScheduleHint" class="form-hint">Resets at midnight on your device.</p>
         <div style="display:flex;gap:8px;margin-top:6px">
           <button class="btn btn-primary" style="flex:1" id="saveChoreBtn">Add Chore</button>
           <button class="btn" onclick="closeModal('modalChore')">Cancel</button>
@@ -1250,12 +1284,17 @@
       <h3 style="margin-bottom:12px">Settings & Backup</h3>
       <div class="form-grid">
         <button class="btn" id="toggleSoundBtn">Sound Effects: ON</button>
-        <button class="btn btn-primary" id="exportBtn">Export Backup (JSON)</button>
+        <p class="form-hint">Save a backup file to keep your goals, chores and rewards if you switch phones or clear browser data.</p>
+        <button class="btn btn-primary" id="exportBtn">Download Backup</button>
         <label class="btn" style="cursor:pointer">
-          Import Backup (JSON)
-          <input type="file" id="importFile" accept=".json" style="display:none" />
+          Restore from Backup File
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
         </label>
-        <button class="btn btn-crimson" id="resetDataBtn">Reset All Data</button>
+        <button class="btn" id="undoBackupRestore" hidden>Undo Last Restore</button>
+        <p id="backupStatus" class="form-hint" role="status"></p>
+        <p id="offlineStatus" class="form-hint" role="status">Preparing offline access…</p>
+        <button class="btn" id="startBlankBtn">Start with a Blank App</button>
+        <button class="btn btn-crimson" id="resetDataBtn">Reset to Examples</button>
         <button class="btn" onclick="closeModal('modalSettings')">Close</button>
       </div>
     </div>
@@ -1263,9 +1302,16 @@
 
   <script>
     const STORAGE_KEY = 'future_self_os_v1';
+    const RESTORE_KEY = STORAGE_KEY + '_before_restore';
+    const MIGRATION_KEY = STORAGE_KEY + '_before_schedule_update';
+    const CADENCES = ['daily', 'weekly', 'monthly', 'yearly'];
+    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DAY = 86400000;
+    const byId = id => document.getElementById(id);
 
     function dateKey(d = new Date()) {
-      return d.toISOString().slice(0, 10);
+      return [d.getFullYear(), d.getMonth()+1, d.getDate()].map((n,i) => String(n).padStart(i === 0 ? 4 : 2, "0")).join("-");
     }
 
     function weekKey(d = new Date()) {
@@ -1350,7 +1396,9 @@
       ]
     };
 
+    let storageNeedsRecovery = false;
     let state = loadState();
+    let editingGoal = null, editingChore = null;
     let audioCtx = null;
     let currentLiveAdvice = null;
     let adviceIndex = 0;
@@ -1359,28 +1407,74 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function normalizeState(parsed) {
+      return { ...clone(DEFAULT_STATE), ...parsed,
+        activeCadence: CADENCES.includes(parsed.activeCadence) ? parsed.activeCadence : 'daily' };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return clone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return { ...clone(DEFAULT_STATE), ...parsed };
+        const parsed = validatedBackup(raw);
+        if (parsed.scheduleVersion !== 2 && !localStorage.getItem(MIGRATION_KEY)) {
+          localStorage.setItem(MIGRATION_KEY, raw);
+        }
+        return parsed;
       } catch {
+        // Leave unreadable data untouched until the user explicitly restores or resets.
+        storageNeedsRecovery = true;
         return clone(DEFAULT_STATE);
       }
     }
 
     function saveState() {
+      if (storageNeedsRecovery) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function runScheduleChecks() {
-      const today = dateKey();
-      const thisWeek = weekKey();
-      const thisYear = String(new Date().getFullYear());
+    // A UTC day number represents a LOCAL calendar date. Arithmetic on these day
+    // numbers stays exact even when a local day is 23 or 25 hours long.
+    const localDay = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+    const utcDay = (y,m,d) => Math.floor(Date.UTC(y,m,d) / DAY);
+    const weekdayIndex = d => (d.getUTCDay() + 6) % 7;
+    const dayLabel = n => new Date(n * DAY).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' });
+    const clamp = (n,min,max) => Math.max(min, Math.min(max,n));
 
-      if (state.lastActiveDate && state.lastActiveDate !== today) {
-        const diffDays = Math.floor((new Date(today) - new Date(state.lastActiveDate)) / 86400000);
+    function scheduleFor(chore, todayDate) {
+      const today = localDay(todayDate);
+      const calendar = new Date(today * DAY);
+      const y = calendar.getUTCFullYear(), m = calendar.getUTCMonth();
+      const c = chore.cadence;
+      if (c === 'daily') return { start: today, due: today, next: today+1 };
+      const schedule = chore.schedule || {};
+      const monday = today - weekdayIndex(calendar);
+      const calendarStart = c === 'weekly' ? monday : utcDay(y,c === 'monthly' ? m : 0,1);
+      function dueFor(offset) {
+        if (c === 'weekly') {
+          return monday + offset * 7 + (Number.isInteger(schedule.day) ? clamp(schedule.day,0,6) : 6);
+        }
+        const year = y + (c === 'yearly' ? offset : 0);
+        const month = c === 'monthly' ? m + offset : (Number.isInteger(schedule.month) ? clamp(schedule.month,0,11) : 11);
+        const last = new Date(Date.UTC(year,month+1,0)).getUTCDate();
+        const day = Number.isInteger(schedule.day) ? clamp(schedule.day,1,last) : last;
+        return utcDay(year,month,day);
+      }
+      const due = dueFor(0);
+      if (schedule.reset === 'afterDue') {
+        if (today > due) return { start: due+1, due: dueFor(1), next: dueFor(1)+1 };
+        return { start: dueFor(-1)+1, due, next: due+1 };
+      }
+      const next = c === 'weekly' ? monday+7 : c === 'monthly' ? utcDay(y,m+1,1) : utcDay(y+1,0,1);
+      return { start: calendarStart, due, next };
+    }
+
+    function runScheduleChecks(now = new Date()) {
+      const today = dateKey(now);
+      const todayNumber = localDay(now);
+      let changed = false;
+      if (state.lastActiveDate && state.lastActiveDate !== today && state.streak > 0) {
+        const diffDays = (Date.parse(today) - Date.parse(state.lastActiveDate)) / DAY;
         if (diffDays > 1) {
           if (state.shields > 0) {
             state.shields -= 1;
@@ -1388,40 +1482,33 @@
           } else {
             state.streak = 0;
           }
+          changed = true;
         }
       }
-
-      if (state.lastDailyReset !== today) {
-        state.chores.forEach(c => {
-          if (c.cadence === 'daily') c.done = false;
-          if ((c.cadence === 'weekly' || c.cadence === 'yearly') && !c.done) {
-            c.overdueDays = Math.min(10, (c.overdueDays || 0) + 1);
-          }
-        });
-        state.lastDailyReset = today;
+      for (const chore of state.chores) {
+        const {start,due} = scheduleFor(chore, now);
+        if (!Number.isInteger(chore.periodStart)) {
+          // Existing completions stay in their original calendar cycle, including
+          // the UTC-to-local transition on the night of the upgrade.
+          const oldMark = {daily:state.lastDailyReset,weekly:state.lastWeeklyReset,yearly:state.lastYearlyReset}[chore.cadence];
+          const expected = {daily:today,weekly:weekKey(now),yearly:String(now.getFullYear())}[chore.cadence];
+          const sameLegacyDay = chore.cadence === 'daily' && oldMark === now.toISOString().slice(0,10);
+          const completedBeforeToday = chore.cadence === 'daily' && state.lastCompletionTs > 0 &&
+            localDay(new Date(state.lastCompletionTs)) < todayNumber;
+          if (oldMark && oldMark !== expected && (!sameLegacyDay || completedBeforeToday)) chore.done = false;
+          chore.periodStart = start;
+          changed = true;
+        } else if (start > chore.periodStart) {
+          chore.periodStart = start;
+          chore.done = false;
+          changed = true;
+        }
+        const overdue = chore.done ? 0 : clamp(todayNumber - due,0,10);
+        if (chore.overdueDays !== overdue) { chore.overdueDays = overdue; changed = true; }
       }
-
-      if (state.lastWeeklyReset !== thisWeek) {
-        state.chores.forEach(c => {
-          if (c.cadence === 'weekly') {
-            c.done = false;
-            c.overdueDays = 0;
-          }
-        });
-        state.lastWeeklyReset = thisWeek;
-      }
-
-      if (state.lastYearlyReset !== thisYear) {
-        state.chores.forEach(c => {
-          if (c.cadence === 'yearly') {
-            c.done = false;
-            c.overdueDays = 0;
-          }
-        });
-        state.lastYearlyReset = thisYear;
-      }
-
-      saveState();
+      if (state.scheduleVersion !== 2) { state.scheduleVersion = 2; changed = true; }
+      if (changed) saveState();
+      return changed;
     }
 
     function haptic(pattern = 20) {
@@ -1626,7 +1713,7 @@
     }
 
     function getChorePayout(chore) {
-      const agingBonus = (chore.cadence === 'weekly' || chore.cadence === 'yearly')
+      const agingBonus = (chore.cadence !== 'daily')
         ? Math.min(1.0, (chore.overdueDays || 0) * 0.1)
         : 0;
       const baseWithAging = Math.round(chore.coins * (1 + agingBonus));
@@ -1660,6 +1747,7 @@
     }
 
     function toggleChore(id, ev) {
+      runScheduleChecks();
       const chore = state.chores.find(c => c.id === id);
       if (!chore) return;
 
@@ -1726,7 +1814,7 @@
         'wise',
         `<strong>Tactical Tip (${escapeHtml(topic)}):</strong><br>${escapeHtml(tip)}`,
         `<button class="btn btn-sm btn-crimson" onclick="saveCurrentAdvice()">♥ Heart to Wisdom Bank</button>
-         <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(topic)}')">Another Tip</button>
+         <button class="btn btn-sm" onclick="showWiseAdviceFor(${jsArg(topic)})">Another Tip</button>
          <button class="btn btn-sm" onclick="setRobotMood('idle')">Close</button>`
       );
     }
@@ -1763,6 +1851,7 @@
       document.getElementById('coinCount').textContent = state.coins.toLocaleString();
       document.getElementById('streakNum').textContent = state.streak;
       document.getElementById('shieldNum').textContent = state.shields;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cadence === state.activeCadence));
       document.getElementById('toggleSoundBtn').textContent = `Sound Effects: ${state.soundOn ? 'ON' : 'OFF'}`;
 
       renderGoals();
@@ -1779,6 +1868,7 @@
 
     function renderGoals() {
       const fg = getFeaturedGoal();
+      byId('featuredGoalCard').hidden = !fg;
       if (fg) {
         state.selectedGoalId = fg.id;
         document.getElementById('fgTitle').textContent = fg.title;
@@ -1809,23 +1899,24 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
               <div>
                 <div style="font-weight:700;font-size:15px">${escapeHtml(g.title)} ${g.achieved ? '🏆' : ''}</div>
-                <div style="font-size:12px;color:var(--text-sub)">${daysLeft}d left · ${g.progress}% · Jackpot ${g.reward}c</div>
-              </div>
-              <div style="display:flex;gap:6px">
-                <button class="btn btn-sm" onclick="selectGoal('${g.id}')">Focus</button>
-                <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(g.title)}')">👓</button>
-                <button class="btn btn-sm btn-crimson" onclick="deleteGoal('${g.id}')">✕</button>
+                <div style="font-size:12px;color:var(--text-sub)">${daysLeft}d left · ${Number(g.progress)}% · Jackpot ${Number(g.reward)}c</div>
               </div>
             </div>
-            <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${g.progress}%"></div></div>
+            <div class="goal-actions">
+              <button class="btn btn-sm" onclick="selectGoal(${jsArg(g.id)})">Focus</button>
+              <button class="btn btn-sm" onclick="showWiseAdviceFor(${jsArg(g.title)})">Tip</button>
+              <button class="btn btn-sm" onclick="openGoalForm(${jsArg(g.id)})">Edit</button>
+              <button class="btn btn-sm btn-crimson" onclick="deleteGoal(${jsArg(g.id)})">Delete</button>
+            </div>
+            <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${clamp(Number(g.progress)||0,0,100)}%"></div></div>
           </div>
         `;
-      }).join('');
+      }).join('') || '<p class="glass-card form-hint">No goals yet. Tap + Add Goal to start with one of your own.</p>';
     }
 
     function updateCountdown() {
       const fg = getFeaturedGoal();
-      if (!fg) return;
+      if (fg) {
       const diff = Math.max(0, new Date(fg.targetISO).getTime() - Date.now());
       const days = Math.floor(diff / 86400000);
       const hrs = Math.floor((diff % 86400000) / 3600000);
@@ -1835,6 +1926,7 @@
       document.getElementById('cdClock').textContent =
         `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
+      }
       const blitzBox = document.getElementById('blitzBox');
       const blitzVal = document.getElementById('blitzVal');
       const blitzSub = document.getElementById('blitzSub');
@@ -1866,6 +1958,10 @@
         document.getElementById('pinName').textContent = pin.title;
         document.getElementById('pinNums').textContent = away === 0 ? 'Ready to claim!' : `${away}c away`;
         document.getElementById('pinBar').style.width = `${pct}%`;
+      } else {
+        byId('pinName').textContent = 'No reward pinned';
+        byId('pinNums').textContent = '';
+        byId('pinBar').style.width = '0%';
       }
 
       const mult = getActiveMultiplier();
@@ -1889,22 +1985,25 @@
 
       list.innerHTML = filtered.map(c => {
         const { agingPct, finalCoins } = getChorePayout(c);
+        const schedule = scheduleFor(c, new Date());
         return `
           <div class="chore-item ${c.done ? 'done' : ''}">
             <div class="chore-top">
-              <button class="check-circle" onclick="toggleChore('${c.id}', event)" aria-label="Complete chore">${c.done ? '✓' : ''}</button>
+              <button class="check-circle" onclick="toggleChore(${jsArg(c.id)}, event)" aria-label="Complete chore">${c.done ? '✓' : ''}</button>
               <div class="chore-info">
                 <div class="chore-name">${escapeHtml(c.title)}</div>
                 <div class="chore-meta">
                   <span style="color:var(--gold);font-weight:700">+${finalCoins}c</span>
+                  <span>${c.cadence === "daily" ? "Resets tonight" : `${c.done ? "Resets " + dayLabel(schedule.next) : "Due " + dayLabel(schedule.due)}`}</span>
                   ${agingPct > 0 && !c.done ? `<span class="bounty-pill">🔥 Aging +${agingPct}%</span>` : ''}
                 </div>
               </div>
             </div>
             <div class="chore-actions">
-              ${!c.done ? `<button class="btn btn-sm btn-crimson" onclick="triggerProcrastinated('${c.id}')">Procrastinated</button>` : ''}
-              <button class="btn btn-sm" onclick="showWiseAdviceFor('${escapeAttr(c.title)}')">👓 Tip</button>
-              <button class="btn btn-sm" onclick="deleteChore('${c.id}')">Delete</button>
+              ${!c.done ? `<button class="btn btn-sm btn-crimson" onclick="triggerProcrastinated(${jsArg(c.id)})">Procrastinated</button>` : ''}
+              <button class="btn btn-sm" onclick="showWiseAdviceFor(${jsArg(c.title)})">👓 Tip</button>
+              <button class="btn btn-sm" onclick="openChoreForm(${jsArg(c.id)})">Edit</button>
+              <button class="btn btn-sm" onclick="deleteChore(${jsArg(c.id)})">Delete</button>
             </div>
           </div>
         `;
@@ -1921,12 +2020,12 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
               <div>
                 <div style="font-weight:700;font-size:15px">${escapeHtml(r.title)}</div>
-                <div style="font-size:12px;color:var(--gold);font-weight:600">${r.cost} coins</div>
+                <div style="font-size:12px;color:var(--gold);font-weight:600">${Number(r.cost)} coins</div>
               </div>
               <div style="display:flex;gap:6px">
-                <button class="btn btn-sm ${isPinned ? 'btn-emerald' : ''}" onclick="pinReward('${r.id}')">${isPinned ? 'Pinned' : 'Pin'}</button>
-                <button class="btn btn-sm btn-gold" onclick="redeemReward('${r.id}')">Redeem</button>
-                <button class="btn btn-sm" onclick="deleteReward('${r.id}')">✕</button>
+                <button class="btn btn-sm ${isPinned ? 'btn-emerald' : ''}" onclick="pinReward(${jsArg(r.id)})">${isPinned ? 'Pinned' : 'Pin'}</button>
+                <button class="btn btn-sm btn-gold" onclick="redeemReward(${jsArg(r.id)})">Redeem</button>
+                <button class="btn btn-sm" onclick="deleteReward(${jsArg(r.id)})">✕</button>
               </div>
             </div>
             <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${pct}%"></div></div>
@@ -1942,14 +2041,14 @@
           <div class="shop-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:rgba(34,245,154,0.4)">
             <div>
               <div style="font-weight:700">🎟️ ${escapeHtml(v.title)}</div>
-              <div style="font-size:11.5px;color:var(--text-sub)">Claimed ${v.date}</div>
+              <div style="font-size:11.5px;color:var(--text-sub)">Claimed ${escapeHtml(v.date)}</div>
             </div>
-            <button class="btn btn-sm btn-emerald" onclick="useVoucher('${v.id}')">Use Now</button>
+            <button class="btn btn-sm btn-emerald" onclick="useVoucher(${jsArg(v.id)})">Use Now</button>
           </div>
         `).join('');
       }
 
-      document.getElementById('miniTreatsInput').value = state.miniTreats.join(', ');
+      if (!miniTreatsDirty) byId('miniTreatsInput').value = state.miniTreats.join('\n');
     }
 
     function renderWisdom() {
@@ -1963,24 +2062,27 @@
         <div class="wisdom-item">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--cyan)">${escapeHtml(w.topic)}</span>
-            <span style="font-size:11.5px;color:var(--text-sub)">Reused ${w.reused}×</span>
+            <span style="font-size:11.5px;color:var(--text-sub)">Reused ${Number(w.reused)}×</span>
           </div>
           <div class="wisdom-quote">${escapeHtml(w.text)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-sm btn-gold" onclick="reuseWisdom('${w.id}', event)">I thought of / reused this (+1c)</button>
-            <button class="btn btn-sm btn-crimson" onclick="deleteWisdom('${w.id}')">Delete</button>
+            <button class="btn btn-sm btn-gold" onclick="reuseWisdom(${jsArg(w.id)}, event)">I thought of / reused this (+1c)</button>
+            <button class="btn btn-sm btn-crimson" onclick="deleteWisdom(${jsArg(w.id)})">Delete</button>
           </div>
         </div>
       `).join('');
     }
 
     window.selectGoal = id => { state.selectedGoalId = id; saveState(); renderGoals(); };
-    window.deleteGoal = id => {
-      if (state.goals.length <= 1) return alert('Keep at least one Future Self goal.');
-      state.goals = state.goals.filter(g => g.id !== id);
-      saveState(); renderGoals();
-    };
-    window.deleteChore = id => { state.chores = state.chores.filter(c => c.id !== id); saveState(); renderChores(); };
+    function deleteItem(key,id) {
+      const item = state[key].find(x => x.id === id);
+      if (!item || !confirm(`Delete “${item.title}”? This cannot be undone without a backup.`)) return;
+      state[key] = state[key].filter(x => x.id !== id);
+      if (state.selectedGoalId === id) state.selectedGoalId = null;
+      saveState(); renderAll();
+    }
+    window.deleteGoal = id => deleteItem('goals',id);
+    window.deleteChore = id => deleteItem('chores',id);
     window.pinReward = id => { state.pinnedRewardId = id; saveState(); renderAll(); };
     window.deleteReward = id => { state.rewards = state.rewards.filter(r => r.id !== id); saveState(); renderAll(); };
     window.redeemReward = id => {
@@ -2024,8 +2126,9 @@
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
+    function jsArg(str) {
+      // Encode for the JavaScript string, then its surrounding HTML attribute.
+      return escapeHtml(JSON.stringify(String(str)));
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2108,11 +2211,11 @@
         const bonus = [40, 60, 85, 120][Math.floor(Math.random() * 4)];
         state.coins += bonus;
         resultHtml = `<div style="font-size:32px">🪙</div><div style="font-weight:800;font-size:19px;color:var(--gold)">+${bonus} Bonus Coins!</div>`;
-      } else if (roll < 0.75) {
+      } else if (roll < 0.75 || !state.miniTreats.length) {
         state.boosterUntil = Date.now() + 30 * 60 * 1000;
         resultHtml = `<div style="font-size:32px">⚡</div><div style="font-weight:800;font-size:18px;color:var(--cyan)">2x Coin Booster (30 mins)!</div>`;
       } else {
-        const treat = state.miniTreats[Math.floor(Math.random() * state.miniTreats.length)] || 'Guilt-free 15-minute break';
+        const treat = state.miniTreats[Math.floor(Math.random() * state.miniTreats.length)];
         state.vouchers.unshift({ id: 'v_' + Date.now(), title: 'Vault Drop: ' + treat, date: dateKey() });
         resultHtml = `<div style="font-size:32px">🎁</div><div style="font-weight:800;font-size:17px;color:var(--emerald)">Mini-Treat Unlocked!</div><div style="font-size:13px;margin-top:4px">${escapeHtml(treat)}</div>`;
       }
@@ -2133,12 +2236,58 @@
       popCoins('🛡️ +1');
     });
 
-    document.getElementById('saveMiniTreatsBtn').addEventListener('click', () => {
-      const items = document.getElementById('miniTreatsInput').value
-        .split(',').map(s => s.trim()).filter(Boolean);
-      if (items.length) state.miniTreats = items;
-      saveState();
-      popCoins('Saved');
+    let miniTreatsDirty = false;
+    const TREAT_IDEAS = {
+      quiet: ['Listen to half a chapter with a hot drink','Read a few pages in your favourite chair','Lie back and listen to a favourite album track','Take ten minutes by the window with your phone on silent','Have a hot shower with a favourite song playing','Pick an audiobook chapter and put your feet up'],
+      creative: ['Make a three-song playlist for a very specific mood','Read a favourite poem aloud just for the sound of it','Try a fun music prompt with no need to finish a song','Browse a book cover gallery and pick the wildest design','Make a tiny mood board for a story you’ll never have to write','Save a song that makes you want to replay it immediately'],
+      fun: ['Read one comic chapter on your phone','Rewatch a favourite five-minute scene','Play one quick round of a game you already own','Enjoy one favourite track through headphones, no multitasking','Listen to the opening of a book you’ve been curious about','Spend ten minutes on a hobby purely for fun']
+    };
+    let treatQueue = [], lastTreat = '';
+    function suggestTreat(newSet = false) {
+      const mood = byId('rewardMood').value;
+      const choices = TREAT_IDEAS[mood] || Object.values(TREAT_IDEAS).flat();
+      const saved = new Set(state.miniTreats.map(t => t.toLowerCase()));
+      treatQueue = treatQueue.filter(t => !saved.has(t.toLowerCase()));
+      if (newSet || !treatQueue.length) {
+        treatQueue = choices.filter(t => !saved.has(t.toLowerCase()));
+        if (!treatQueue.length) treatQueue = [...choices];
+      }
+      const alternatives = treatQueue.filter(t => t !== lastTreat);
+      const pool = alternatives.length ? alternatives : treatQueue;
+      lastTreat = pool[Math.floor(Math.random() * pool.length)];
+      treatQueue = treatQueue.filter(t => t !== lastTreat);
+      byId('suggestedTreat').value = lastTreat;
+    }
+    function currentTreatDraft() {
+      return [...new Set(byId('miniTreatsInput').value.split(/\r?\n/).map(t => t.trim()).filter(Boolean))];
+    }
+    byId('miniTreatsInput').addEventListener('input', () => { miniTreatsDirty = true; byId('treatStatus').textContent = ''; });
+    byId('saveMiniTreatsBtn').addEventListener('click', () => {
+      state.miniTreats = currentTreatDraft();
+      miniTreatsDirty = false;
+      saveState(); renderShop();
+      byId('treatStatus').textContent = 'Mini-treats saved.';
+    });
+    byId('suggestTreatBtn').addEventListener('click', () => {
+      byId('rewardSuggestion').hidden = !byId('rewardSuggestion').hidden;
+      if (!byId('rewardSuggestion').hidden && !byId('suggestedTreat').value) suggestTreat();
+    });
+    byId('anotherTreatBtn').addEventListener('click', () => suggestTreat());
+    byId('rewardMood').addEventListener('change', () => suggestTreat(true));
+    byId('addSuggestedTreatBtn').addEventListener('click', () => {
+      const idea = byId('suggestedTreat').value.trim();
+      if (!idea) return;
+      if (state.miniTreats.some(t => t.toLowerCase() === idea.toLowerCase())) {
+        byId('treatStatus').textContent = 'That idea is already in your Vault list.';
+        return;
+      }
+      state.miniTreats.push(idea);
+      if (miniTreatsDirty) {
+        // Keep any edits still in the text box; saving a suggestion only adds it.
+        byId('miniTreatsInput').value = [...new Set([...currentTreatDraft(),idea])].join('\n');
+      }
+      saveState(); renderShop();
+      byId('treatStatus').textContent = 'Reward idea added to your Vault list.';
     });
 
     function askLiveAdvice() {
@@ -2155,40 +2304,90 @@
     document.getElementById('anotherAdviceBtn').addEventListener('click', askLiveAdvice);
     document.getElementById('heartAdviceBtn').addEventListener('click', () => window.saveCurrentAdvice());
 
-    document.getElementById('openAddGoalBtn').addEventListener('click', () => {
-      document.getElementById('gDateIn').value = dateKey(new Date(Date.now() + 90 * 86400000));
+    function openGoalForm(id) {
+      editingGoal = state.goals.find(g => g.id === id) || null;
+      const goal = editingGoal;
+      byId('goalFormHeading').textContent = goal ? 'Edit Goal' : 'New Long-Term Goal';
+      byId('gTitleIn').value = goal?.title || '';
+      byId('gSubIn').value = goal?.subtitle || '';
+      byId('gDateIn').value = goal ? dateKey(new Date(goal.targetISO)) : dateKey(new Date(Date.now() + 90 * DAY));
+      byId('gRewardIn').value = goal?.reward ?? 1500;
+      byId('gRewardIn').disabled = Boolean(goal?.achieved);
       openModal('modalGoal');
-    });
-    document.getElementById('saveGoalBtn').addEventListener('click', () => {
-      const title = document.getElementById('gTitleIn').value.trim();
-      const subtitle = document.getElementById('gSubIn').value.trim();
-      const dateVal = document.getElementById('gDateIn').value;
-      const reward = Math.max(50, Number(document.getElementById('gRewardIn').value) || 1000);
+    }
+    byId('openAddGoalBtn').addEventListener('click', () => openGoalForm());
+    byId('saveGoalBtn').addEventListener('click', () => {
+      const title = byId('gTitleIn').value.trim();
+      const subtitle = byId('gSubIn').value.trim();
+      const dateVal = byId('gDateIn').value;
+      const reward = Math.max(50, Math.round(Number(byId('gRewardIn').value) || 1000));
       if (!title || !dateVal) return alert('Enter a title and target date.');
-      const id = 'g_' + Date.now();
-      state.goals.unshift({
-        id, title, subtitle: subtitle || 'One step closer every day.',
-        targetISO: new Date(dateVal + 'T23:59:59').toISOString(),
-        progress: 0, reward, achieved: false
-      });
-      state.selectedGoalId = id;
-      document.getElementById('gTitleIn').value = '';
-      document.getElementById('gSubIn').value = '';
+      const targetISO = editingGoal && dateVal === dateKey(new Date(editingGoal.targetISO))
+        ? editingGoal.targetISO : new Date(dateVal + 'T23:59:59').toISOString();
+      if (editingGoal) {
+        Object.assign(editingGoal, { title, subtitle, targetISO, reward: editingGoal.achieved ? editingGoal.reward : reward });
+      } else {
+        const id = 'g_' + crypto.randomUUID();
+        state.goals.unshift({id, title, subtitle, targetISO, progress:0, reward, achieved:false});
+        state.selectedGoalId = id;
+      }
       saveState(); renderGoals(); closeModal('modalGoal');
     });
 
-    document.getElementById('openAddChoreBtn').addEventListener('click', () => {
-      document.getElementById('cCadenceIn').value = state.activeCadence;
+    const setOptions = (select, choices) => select.replaceChildren(...choices.map(([label,val]) => new Option(label,val)));
+    setOptions(byId('cMonthIn'),MONTHS.map((m,i) => [m,i]));
+    function choreScheduleForm(schedule = {}) {
+      const cadence = byId('cCadenceIn').value;
+      byId('choreScheduleFields').hidden = cadence === 'daily';
+      byId('dueMonthLabel').hidden = cadence !== 'yearly';
+      const options = cadence === 'weekly' ? [['End of week',''], ...WEEKDAYS.map((d,i) => [d,i])]
+        : [['Last day of the month',''], ...Array.from({length:31},(_,i) => [`Day ${i+1}`,i+1])];
+      setOptions(byId('cDueIn'),options);
+      byId('cDueIn').value = schedule.day ?? '';
+      byId('cMonthIn').value = schedule.month ?? 11;
+      byId('cResetIn').value = schedule.reset || 'calendar';
+      describeChoreSchedule();
+    }
+    function describeChoreSchedule() {
+      const cadence = byId('cCadenceIn').value;
+      const boundary = {weekly:'Monday',monthly:'the 1st of each month',yearly:'1 January'}[cadence];
+      byId('choreScheduleHint').textContent = cadence === 'daily' ? 'Resets at midnight on your device.' :
+        (byId('cResetIn').value === 'afterDue' ? 'Resets at local midnight after the due date.' : `Resets at local midnight on ${boundary}.`) +
+        (cadence === 'monthly' || cadence === 'yearly' ? ' If a month is shorter, it’s due on the last day.' : '');
+    }
+    function openChoreForm(id) {
+      editingChore = state.chores.find(c => c.id === id) || null;
+      const chore = editingChore;
+      byId('choreFormHeading').textContent = chore ? 'Edit Chore' : 'Add Present Chore';
+      byId('saveChoreBtn').textContent = chore ? 'Save Changes' : 'Add Chore';
+      byId('cTitleIn').value = chore?.title || '';
+      byId('cCadenceIn').value = chore?.cadence || state.activeCadence;
+      byId('cCoinsIn').value = chore?.coins ?? 25;
+      choreScheduleForm(chore?.schedule);
       openModal('modalChore');
-    });
-    document.getElementById('saveChoreBtn').addEventListener('click', () => {
-      const title = document.getElementById('cTitleIn').value.trim();
-      const cadence = document.getElementById('cCadenceIn').value;
-      const coins = Math.max(5, Number(document.getElementById('cCoinsIn').value) || 20);
+    }
+    byId('cCadenceIn').addEventListener('change', () => choreScheduleForm());
+    byId('cResetIn').addEventListener('change',describeChoreSchedule);
+    byId('openAddChoreBtn').addEventListener('click', () => openChoreForm());
+    byId('saveChoreBtn').addEventListener('click', () => {
+      const title = byId('cTitleIn').value.trim();
+      const cadence = byId('cCadenceIn').value;
+      const coins = Math.max(5, Math.round(Number(byId('cCoinsIn').value) || 20));
       if (!title) return alert('Enter a chore name.');
-      state.chores.push({ id: 'c_' + Date.now(), title, cadence, coins, done: false, overdueDays: 0 });
-      document.getElementById('cTitleIn').value = '';
-      saveState(); renderChores(); closeModal('modalChore');
+      const day = byId('cDueIn').value;
+      const schedule = cadence === 'daily' ? {} : {
+        ...(day !== '' ? {day:Number(day)} : {}),
+        ...(cadence === 'yearly' ? {month:Number(byId('cMonthIn').value)} : {}),
+        reset:byId('cResetIn').value
+      };
+      const now = new Date();
+      runScheduleChecks(now);
+      const {start} = scheduleFor({cadence,schedule},now);
+      if (editingChore) Object.assign(editingChore,{title,cadence,coins,schedule,periodStart:start});
+      else state.chores.push({id:'c_' + crypto.randomUUID(),title,cadence,coins,schedule,periodStart:start,done:false,overdueDays:0});
+      state.activeCadence = cadence;
+      runScheduleChecks(now);
+      saveState(); renderAll(); closeModal('modalChore');
     });
 
     document.getElementById('openAddRewardBtn').addEventListener('click', () => openModal('modalReward'));
@@ -2201,46 +2400,109 @@
       saveState(); renderAll(); closeModal('modalReward');
     });
 
-    document.getElementById('settingsBtn').addEventListener('click', () => openModal('modalSettings'));
-    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
-      state.soundOn = !state.soundOn;
-      saveState(); renderAll();
-    });
+    function backupNotice() {
+      const savedDate = state.lastBackupDate;
+      byId('undoBackupRestore').hidden = !localStorage.getItem(RESTORE_KEY);
+      byId('backupStatus').textContent = storageNeedsRecovery ? 'Saved data could not be opened. Restore a known backup to start saving again.' :
+        (savedDate ? `Last backup download started: ${savedDate}.` : 'No backup downloaded from this browser yet.');
+    }
+    byId('settingsBtn').addEventListener('click', () => { backupNotice(); openModal('modalSettings'); });
+    byId('toggleSoundBtn').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); renderAll(); });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    function downloadBackup(raw) {
+      const blob = new Blob([raw], { type:'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `future-self-backup-${dateKey()}.json`;
-      a.click();
+      document.body.append(a);
+      a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href),30000);
+    }
+    byId('exportBtn').addEventListener('click', () => {
+      if (storageNeedsRecovery) { downloadBackup(localStorage.getItem(STORAGE_KEY) || '{}'); return; }
+      state.lastBackupDate = dateKey();
+      downloadBackup(JSON.stringify(state,null,2));
+      saveState(); backupNotice();
     });
-
-    document.getElementById('importFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = { ...clone(DEFAULT_STATE), ...JSON.parse(reader.result) };
-          saveState(); renderAll(); closeModal('modalSettings');
-          alert('Backup restored.');
-        } catch {
-          alert('Invalid JSON backup file.');
-        }
+    function isText(s) { return typeof s === 'string'; }
+    function isNumber(n) { return typeof n === 'number' && Number.isFinite(n); }
+    function validatedBackup(raw) {
+      const b = JSON.parse(raw);
+      const lists = {
+        goals:g => isText(g.title) && isText(g.targetISO) && Number.isFinite(Date.parse(g.targetISO)) && isNumber(g.reward) && isNumber(g.progress),
+        chores:c => isText(c.title) && CADENCES.includes(c.cadence) && isNumber(c.coins),
+        rewards:r => isText(r.title) && isNumber(r.cost) && r.cost > 0,
+        vouchers:v => isText(v.title) && isText(v.date),
+        wisdom:w => isText(w.topic) && isText(w.text) && isNumber(w.reused)
       };
-      reader.readAsText(file);
+      if (!b || !isNumber(b.coins) || !Array.isArray(b.miniTreats) || !b.miniTreats.every(isText)) throw new Error('Backup fields missing');
+      for (const [key,valid] of Object.entries(lists)) {
+        if (!Array.isArray(b[key]) || !b[key].every(item => item && isText(item.id) && valid(item)) ||
+            new Set(b[key].map(item => item.id)).size !== b[key].length) throw new Error('Backup records invalid');
+      }
+      return normalizeState(b);
+    }
+    function activateBackup(next) {
+      // Save first so storage errors leave the currently displayed app untouched.
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+      state = next; storageNeedsRecovery = false; miniTreatsDirty = false;
+      runScheduleChecks(); renderAll(); backupNotice();
+    }
+    byId('importFile').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      let next;
+      try { next = validatedBackup(await file.text()); }
+      catch { byId('backupStatus').textContent = 'That file is not a readable Future Self backup. Nothing was replaced.'; return; }
+      if (!confirm(`Restore this backup with ${next.goals.length} goals and ${next.chores.length} chores? It replaces the data currently shown.`)) return;
+      try {
+        localStorage.setItem(RESTORE_KEY,localStorage.getItem(STORAGE_KEY) || JSON.stringify(state));
+        activateBackup(next);
+        byId('backupStatus').textContent = 'Backup restored. You can undo this here.';
+      } catch { byId('backupStatus').textContent = 'The restore could not be saved. Check that there is space in your browser.'; }
     });
-
-    document.getElementById('resetDataBtn').addEventListener('click', () => {
-      if (!confirm('Reset all chores, goals, coins, and wisdom?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = clone(DEFAULT_STATE);
-      saveState(); renderAll(); closeModal('modalSettings');
+    byId('undoBackupRestore').addEventListener('click', () => {
+      if (!confirm('Return to the data you had before restoring? Download a backup first if you changed anything you want to keep.')) return;
+      try {
+        const previous = validatedBackup(localStorage.getItem(RESTORE_KEY));
+        activateBackup(previous);
+        localStorage.removeItem(RESTORE_KEY); backupNotice();
+        byId('backupStatus').textContent = 'Previous data restored.';
+      } catch { byId('backupStatus').textContent = 'The previous copy could not be restored.'; }
     });
+    function resetData(blank) {
+      if (!confirm(blank ? 'Start blank? This replaces your goals, chores, rewards, coins and wisdom. You can undo it in Settings.' : 'Replace your current data with examples? You can undo it in Settings.')) return;
+      try {
+        localStorage.setItem(RESTORE_KEY,localStorage.getItem(STORAGE_KEY) || JSON.stringify(state));
+        const next = clone(DEFAULT_STATE);
+        if (blank) Object.assign(next, {goals:[], chores:[], rewards:[], miniTreats:[], wisdom:[], coins:0, streak:0, shields:0, lastActiveDate:'', selectedGoalId:null, pinnedRewardId:null});
+        activateBackup(next);
+        byId('backupStatus').textContent = blank ? 'Ready to start fresh. You can undo this here.' : 'Example data restored. You can undo this here.';
+      } catch { byId('backupStatus').textContent = 'Could not reset without saving a copy of your current data.'; }
+    }
+    byId('resetDataBtn').addEventListener('click', () => resetData(false));
+    byId('startBlankBtn').addEventListener('click', () => resetData(true));
 
+    function refreshSchedule() { if (runScheduleChecks()) renderAll(); }
     runScheduleChecks();
     renderAll();
-    setInterval(updateCountdown, 1000);
+    setInterval(updateCountdown,1000);
+    let displayedLocalDay = dateKey();
+    setInterval(() => {
+      const day = dateKey();
+      if (day !== displayedLocalDay) { displayedLocalDay = day; refreshSchedule(); }
+    },5000);
+    window.addEventListener('focus',refreshSchedule);
+    document.addEventListener('visibilitychange',() => { if (!document.hidden) refreshSchedule(); });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(async () => {
+        await navigator.serviceWorker.ready;
+        byId('offlineStatus').textContent = 'Ready to open offline on this browser.';
+      }).catch(() => { byId('offlineStatus').textContent = 'Offline access could not be set up. Open while connected.'; });
+    } else {
+      byId('offlineStatus').textContent = 'This browser does not support offline access.';
+    }
   </script>
 </body>
 </html>
