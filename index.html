@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="v3">
+<html lang="en" data-release="v4">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1027,9 +1027,9 @@
 
           <div class="goal-controls">
             <button class="btn btn-sm" id="stepGoalBtn">+5% Progress</button>
-            <button class="btn btn-sm" id="extend7Btn">Extend +7d (50<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
-            <button class="btn btn-sm" id="extend30Btn">Extend +30d (150<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
-            <button class="btn btn-sm btn-gold" id="achieveGoalBtn">Achieve (+<span id="fgReward">1500</span><span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
+            <button class="btn btn-sm" id="extend7Btn">Extend +7d (2<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
+            <button class="btn btn-sm" id="extend30Btn">Extend +30d (5<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
+            <button class="btn btn-sm btn-gold" id="achieveGoalBtn">Achieve (+<span id="fgReward">150</span><span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
           </div>
         </div>
       </div>
@@ -1057,7 +1057,7 @@
       <div class="pinned-target" id="pinnedTargetBox">
         <div class="progress-meta" style="margin-bottom:6px">
           <span class="progress-label">🎯 Active Target: <span id="pinName">Guilt-free takeaway</span></span>
-          <span class="progress-nums" id="pinNums">0 / 300<span class="coin-glyph"><span class="coin-sr"> coins</span></span></span>
+          <span class="progress-nums" id="pinNums">0 / 150<span class="coin-glyph"><span class="coin-sr"> coins</span></span></span>
         </div>
         <div class="gold-bar-track">
           <div class="gold-bar-fill" id="pinBar" style="width:0%"></div>
@@ -1066,14 +1066,14 @@
 
       <div class="momentum-strip">
         <div class="momentum-box">
-          <span class="m-label">Combo Multiplier</span>
-          <span class="m-val" id="comboVal">1.0x</span>
-          <span style="font-size:11px;color:var(--text-sub)" id="comboTimerText">Chain chores within 30m</span>
+          <span class="m-label">Chore Reward</span>
+          <span class="m-val">1 coin</span>
+          <span class="form-hint">Each chore, every time it’s due</span>
         </div>
         <div class="momentum-box" id="blitzBox" style="cursor:pointer">
-          <span class="m-label">15-Min Blitz (1.5x)</span>
+          <span class="m-label">15-Min Focus Timer</span>
           <span class="m-val" id="blitzVal" style="color:var(--gold)">Start Blitz</span>
-          <span style="font-size:11px;color:var(--text-sub)" id="blitzSub">Once per day boost</span>
+          <span style="font-size:11px;color:var(--text-sub)" id="blitzSub">Optional focus session</span>
         </div>
       </div>
 
@@ -1100,20 +1100,21 @@
     <!-- SCREEN 3: REWARD SHOP -->
     <section class="screen" id="screen-shop">
       <div class="section-row" style="margin-top:4px">
-        <h2>Protection & Boosts</h2>
+        <h2>Streak Protection</h2>
       </div>
       <div class="shop-item" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
         <div>
           <div style="font-weight:700;font-size:15px">🛡️ Streak Shield</div>
           <div style="font-size:12.5px;color:var(--text-sub)">Protects your daily streak if you miss a day.</div>
         </div>
-        <button class="btn btn-gold btn-sm" id="buyShieldBtn">120<span class="coin-glyph"><span class="coin-sr"> coins</span></span></button>
+        <button class="btn btn-gold btn-sm" id="buyShieldBtn">5<span class="coin-glyph"><span class="coin-sr"> coins</span></span></button>
       </div>
 
       <div class="section-row">
         <h2>Personal Reward Shop</h2>
         <button class="btn btn-sm btn-primary" id="openAddRewardBtn">+ Add Treat</button>
       </div>
+      <p class="form-hint">Coins unlock treats here. Rewards that cost money are things you buy yourself.</p>
       <div id="shopList"></div>
 
       <div class="section-row">
@@ -1172,7 +1173,7 @@
 
       <div class="section-row">
         <h2>Saved Wisdom Bank</h2>
-        <span style="font-size:12px;color:var(--gold);font-weight:600">+1<span class="coin-glyph"><span class="coin-sr"> coins</span></span> per reuse</span>
+
       </div>
       <div id="wisdomList"></div>
     </section>
@@ -1201,7 +1202,7 @@
   <!-- MODAL: ADD GOAL -->
   <div class="modal-backdrop" id="modalGoal">
     <div class="modal-card">
-      <h3 id="goalFormHeading" style="margin-bottom:10px">New Long-Term Goal</h3>
+      <h3 id="goalFormHeading" style="margin-bottom:10px">New Goal</h3>
       <div class="form-grid">
         <input type="text" id="gTitleIn" placeholder="Goal title (e.g., Run a 10K)" />
         <input type="text" id="gSubIn" placeholder="Motivation line (e.g., Stronger every week)" />
@@ -1211,10 +1212,14 @@
             <input type="date" id="gDateIn" />
           </div>
           <div>
-            <label style="font-size:11px;color:var(--text-sub)">Coin Jackpot</label>
-            <input type="number" id="gRewardIn" value="1500" min="100" step="50" />
+            <label for="gRewardIn" style="font-size:11px;color:var(--text-sub)">Coins on completion</label>
+            <input type="number" id="gRewardIn" value="150" min="1" step="1" />
           </div>
         </div>
+        <label class="form-field">Suggested payout
+          <select id="gTierIn"><option value="">Custom amount</option><option value="10">Small win · 10</option><option value="50">Milestone · 50</option><option value="150">Big personal goal · 150</option></select>
+        </label>
+        <p class="form-hint">A poem you’re proud of could earn 10 for a no-spend treat. A major goal could earn 150 for a bigger reward you buy yourself.</p>
         <div style="display:flex;gap:8px;margin-top:6px">
           <button class="btn btn-primary" style="flex:1" id="saveGoalBtn">Save Goal</button>
           <button class="btn" onclick="closeModal('modalGoal')">Cancel</button>
@@ -1236,7 +1241,7 @@
             <option value="monthly">Monthly</option>
             <option value="yearly">Yearly</option>
           </select>
-          <input type="number" id="cCoinsIn" value="25" min="5" step="5" placeholder="Coins" />
+          <p class="form-hint">Earns 1 coin per completion.</p>
         </div>
         <div id="choreScheduleFields" class="form-grid" hidden>
           <div class="form-row-2">
@@ -1257,10 +1262,13 @@
   <!-- MODAL: ADD REWARD -->
   <div class="modal-backdrop" id="modalReward">
     <div class="modal-card">
-      <h3 style="margin-bottom:10px">Add Shop Treat</h3>
+      <h3 id="rewardFormHeading" style="margin-bottom:10px">Add Shop Treat</h3>
       <div class="form-grid">
         <input type="text" id="rTitleIn" placeholder="Treat name (e.g., New book or audiobook)" />
-        <input type="number" id="rCostIn" value="250" min="10" step="10" placeholder="Coin cost" />
+        <label class="form-field">Reward starter idea
+          <select id="rTierIn"><option value="">Write my own</option><option value="free">No-spend break · 10</option><option value="medium">Small thing to buy · 50</option><option value="large">Big physical reward · 150</option></select>
+        </label>
+        <label class="form-field">Coin cost<input type="number" id="rCostIn" value="10" min="1" step="1" /></label>
         <div style="display:flex;gap:8px;margin-top:6px">
           <button class="btn btn-gold" style="flex:1" id="saveRewardBtn">Add Treat</button>
           <button class="btn" onclick="closeModal('modalReward')">Cancel</button>
@@ -1276,8 +1284,8 @@
       <h3 style="margin-top:4px;font-size:21px">Mystery Vault Drop</h3>
       <div class="scratch-box" id="vaultScratchBox">
         <div style="font-size:34px;margin-bottom:6px">🔐</div>
-        <div style="font-weight:700;font-size:15px">Tap to Decrypt Vault</div>
-        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">Coins, 2x Booster, or a Custom Mini-Treat</div>
+        <div style="font-weight:700;font-size:15px">Tap to Reveal Your Treat</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">A mini-treat, without spending any coins</div>
       </div>
       <button class="btn" style="width:100%" onclick="closeModal('modalVault')">Close</button>
     </div>
@@ -1297,7 +1305,7 @@
         </label>
         <button class="btn" id="undoBackupRestore" hidden>Undo Last Restore</button>
         <p id="backupStatus" class="form-hint" role="status"></p>
-        <p class="form-hint">Version 3</p>
+        <p class="form-hint">Version 4</p>
         <p id="offlineStatus" class="form-hint" role="status">Preparing offline access…</p>
         <button class="btn" id="startBlankBtn">Start with a Blank App</button>
         <button class="btn btn-crimson" id="resetDataBtn">Reset to Examples</button>
@@ -1309,6 +1317,13 @@
   <script>
     const COIN_GLYPH = '<span class="coin-glyph"><span class="coin-sr"> coins</span></span>';
     const coinAmount = value => Number(value).toLocaleString() + COIN_GLYPH;
+    const GOAL_TIERS = [10, 50, 150];
+    const SHOP_PRESETS = {
+      free: { title:'An uninterrupted hour for a library book or audiobook', cost:10 },
+      medium: { title:'A book or DVD I’ve been looking forward to', cost:50 },
+      large: { title:'A bigger physical reward I’ve been saving for', cost:150 }
+    };
+    const VAULT_FALLBACK = 'Take a proper break with a book, audiobook or a favourite album.';
     const STORAGE_KEY = 'future_self_os_v1';
     const RESTORE_KEY = STORAGE_KEY + '_before_restore';
     const MIGRATION_KEY = STORAGE_KEY + '_before_schedule_update';
@@ -1336,7 +1351,8 @@
     }
 
     const DEFAULT_STATE = {
-      coins: 1840,
+      economyVersion: 1,
+      coins: 0,
       streak: 1,
       lastActiveDate: dateKey(),
       shields: 1,
@@ -1344,9 +1360,7 @@
       activeCadence: 'daily',
       selectedGoalId: 'g1',
       pinnedRewardId: 'r1',
-      comboCount: 0,
       lastCompletionTs: 0,
-      boosterUntil: 0,
       blitzUntil: 0,
       lastBlitzDate: '',
       vaultProgress: 0,
@@ -1367,31 +1381,31 @@
           subtitle: 'One step closer every day.',
           targetISO: futureDateISO(126),
           progress: 68,
-          reward: 1500,
+          reward: 150,
           achieved: false
         },
         {
           id: 'g2',
-          title: 'Finish a Creative Project',
+          title: 'Finish a Poem You’re Proud Of',
           subtitle: 'One small step at a time.',
           targetISO: futureDateISO(180),
           progress: 25,
-          reward: 1200,
+          reward: 10,
           achieved: false
         }
       ],
       chores: [
-        { id: 'c1', title: '10-minute evening reset', cadence: 'daily', coins: 20, done: false, overdueDays: 0 },
-        { id: 'c2', title: 'Clear kitchen surfaces & sink', cadence: 'daily', coins: 25, done: false, overdueDays: 0 },
-        { id: 'c3', title: 'Hydration & daily movement', cadence: 'daily', coins: 30, done: false, overdueDays: 0 },
-        { id: 'c4', title: 'Vacuum & tidy main rooms', cadence: 'weekly', coins: 60, done: false, overdueDays: 2 },
-        { id: 'c5', title: 'Laundry wash, dry & put away', cadence: 'weekly', coins: 50, done: false, overdueDays: 0 },
-        { id: 'c6', title: 'Audit subscriptions & car maintenance', cadence: 'yearly', coins: 250, done: false, overdueDays: 3 }
+        { id: 'c1', title: '10-minute evening reset', cadence: 'daily', coins: 1, done: false, overdueDays: 0 },
+        { id: 'c2', title: 'Clear kitchen surfaces & sink', cadence: 'daily', coins: 1, done: false, overdueDays: 0 },
+        { id: 'c3', title: 'Hydration & daily movement', cadence: 'daily', coins: 1, done: false, overdueDays: 0 },
+        { id: 'c4', title: 'Vacuum & tidy main rooms', cadence: 'weekly', coins: 1, done: false, overdueDays: 2 },
+        { id: 'c5', title: 'Laundry wash, dry & put away', cadence: 'weekly', coins: 1, done: false, overdueDays: 0 },
+        { id: 'c6', title: 'Audit subscriptions & car maintenance', cadence: 'yearly', coins: 1, done: false, overdueDays: 3 }
       ],
       rewards: [
-        { id: 'r1', title: 'Guilt-free takeaway night', cost: 400 },
-        { id: 'r2', title: 'New book or audiobook', cost: 250 },
-        { id: 'r3', title: 'Full afternoon off-grid leisure', cost: 600 }
+        { id: 'r1', ...SHOP_PRESETS.large },
+        { id: 'r2', ...SHOP_PRESETS.medium },
+        { id: 'r3', ...SHOP_PRESETS.free }
       ],
       vouchers: [],
       wisdom: [
@@ -1406,7 +1420,7 @@
 
     let storageNeedsRecovery = false;
     let state = loadState();
-    let editingGoal = null, editingChore = null;
+    let editingGoal = null, editingChore = null, editingReward = null;
     let audioCtx = null;
     let currentLiveAdvice = null;
     let adviceIndex = 0;
@@ -1418,6 +1432,32 @@
     function normalizeState(parsed) {
       return { ...clone(DEFAULT_STATE), ...parsed,
         activeCadence: CADENCES.includes(parsed.activeCadence) ? parsed.activeCadence : 'daily' };
+    }
+
+    function migrateEconomy() {
+      if (state.economyVersion === 1) return;
+      // Only reprice untouched examples. Personal goal and reward prices may
+      // be set deliberately; keep them and the balance exactly as entered.
+      const starters = [
+        ['goals','g1','Complete a Personal Goal','reward',1500,150],
+        ['goals','g2','Finish a Creative Project','reward',1200,10],
+        ['rewards','r1','Guilt-free takeaway night','cost',400,150,SHOP_PRESETS.large.title],
+        ['rewards','r2','New book or audiobook','cost',250,50],
+        ['rewards','r3','Full afternoon off-grid leisure','cost',600,10,SHOP_PRESETS.free.title]
+      ];
+      for (const [list,id,title,key,oldAmount,newAmount,newTitle] of starters) {
+        const item = state[list].find(x => x.id === id && x.title === title && x[key] === oldAmount);
+        if (item && !item.achieved) {
+          item[key] = newAmount;
+          if (newTitle) item.title = newTitle;
+        }
+      }
+      for (const chore of state.chores) {
+        chore.coins = 1;
+        if (chore.done) chore.coinAwardedPeriod = chore.periodStart;
+      }
+      state.economyVersion = 1;
+      saveState();
     }
 
     function loadState() {
@@ -1515,6 +1555,7 @@
         if (chore.overdueDays !== overdue) { chore.overdueDays = overdue; changed = true; }
       }
       if (state.scheduleVersion !== 2) { state.scheduleVersion = 2; changed = true; }
+      migrateEconomy();
       if (changed) saveState();
       return changed;
     }
@@ -1711,31 +1752,6 @@
       return text;
     }
 
-    function getActiveMultiplier() {
-      const now = Date.now();
-      let combo = 1.0;
-      if (now - state.lastCompletionTs <= 30 * 60 * 1000 && state.comboCount > 0) {
-        combo = Math.min(2.0, 1 + state.comboCount * 0.25);
-      } else {
-        state.comboCount = 0;
-      }
-      const blitz = now < state.blitzUntil ? 1.5 : 1.0;
-      const booster = now < state.boosterUntil ? 2.0 : 1.0;
-      return { combo, blitz, booster, total: Number((combo * blitz * booster).toFixed(2)) };
-    }
-
-    function getChorePayout(chore) {
-      const agingBonus = (chore.cadence !== 'daily')
-        ? Math.min(1.0, (chore.overdueDays || 0) * 0.1)
-        : 0;
-      const baseWithAging = Math.round(chore.coins * (1 + agingBonus));
-      const mult = getActiveMultiplier();
-      return {
-        agingPct: Math.round(agingBonus * 100),
-        finalCoins: Math.round(baseWithAging * mult.total)
-      };
-    }
-
     function awardCoins(amount, popLabel, ev) {
       state.coins += amount;
       const today = dateKey();
@@ -1753,8 +1769,8 @@
     function resetVaultModalUI() {
       document.getElementById('vaultScratchBox').innerHTML = `
         <div style="font-size:34px;margin-bottom:6px">🔐</div>
-        <div style="font-weight:700;font-size:15px">Tap to Decrypt Vault</div>
-        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">Coins, 2x Booster, or a Custom Mini-Treat</div>
+        <div style="font-weight:700;font-size:15px">Tap to Reveal Your Treat</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:3px">A mini-treat, without spending any coins</div>
       `;
     }
 
@@ -1770,26 +1786,28 @@
         return;
       }
 
-      const { finalCoins } = getChorePayout(chore);
+      const firstCompletion = chore.coinAwardedPeriod !== chore.periodStart;
       chore.done = true;
       chore.overdueDays = 0;
-      state.comboCount = Math.min(4, (Date.now() - state.lastCompletionTs <= 30 * 60 * 1000 ? state.comboCount : 0) + 1);
       state.lastCompletionTs = Date.now();
-
-      state.vaultProgress += 1;
-      if (state.vaultProgress >= 3) {
-        state.vaultProgress = 0;
-        state.vaultReady = true;
+      if (firstCompletion) {
+        chore.coinAwardedPeriod = chore.periodStart;
+        state.vaultProgress += 1;
+        if (state.vaultProgress >= 3) {
+          state.vaultProgress = 0;
+          state.vaultReady = true;
+        }
       }
 
       playTone('coin');
       haptic([20, 30, 35]);
       burstConfetti();
-      awardCoins(finalCoins, '', ev);
+      if (firstCompletion) awardCoins(1, '', ev);
+      else { saveState(); renderAll(); }
 
       setRobotMood(
         'happy',
-        `<strong>Nice work on "${escapeHtml(chore.title)}".</strong> Banked <strong>+${coinAmount(finalCoins)}</strong>. Keep the chain alive while your multiplier is hot.`,
+        `<strong>Nice work on "${escapeHtml(chore.title)}".</strong> ${firstCompletion ? `Banked <strong>+${coinAmount(1)}</strong>.` : 'Already earned its coin this period.'}`,
         `<button class="btn btn-sm" onclick="setRobotMood('idle')">Dismiss</button>`
       );
 
@@ -1949,7 +1967,7 @@
         const bs = Math.floor((rem % 60000) / 1000);
         blitzBox.classList.add('blitz-active');
         blitzVal.textContent = `${String(bm).padStart(2, '0')}:${String(bs).padStart(2, '0')}`;
-        blitzSub.textContent = '1.5x active on all chores!';
+        blitzSub.textContent = 'Focus timer running';
       } else {
         blitzBox.classList.remove('blitz-active');
         if (state.lastBlitzDate === dateKey()) {
@@ -1957,7 +1975,7 @@
           blitzSub.textContent = 'Resets tomorrow';
         } else {
           blitzVal.textContent = 'Start Blitz';
-          blitzSub.textContent = 'Once per day 1.5x boost';
+          blitzSub.textContent = 'Optional focus session';
         }
       }
     }
@@ -1976,12 +1994,6 @@
         byId('pinBar').style.width = '0%';
       }
 
-      const mult = getActiveMultiplier();
-      document.getElementById('comboVal').textContent = `${mult.total}x`;
-      document.getElementById('comboTimerText').textContent = mult.booster > 1
-        ? '2x Vault Booster active!'
-        : (state.comboCount > 0 ? `Combo ${mult.combo}x active` : 'Chain chores within 30m');
-
       document.getElementById('vaultCount').textContent = state.vaultReady ? 'READY!' : `${state.vaultProgress} / 3`;
       document.getElementById('openVaultBtn').style.display = state.vaultReady ? 'inline-flex' : 'none';
 
@@ -1996,7 +2008,6 @@
       }
 
       list.innerHTML = filtered.map(c => {
-        const { agingPct, finalCoins } = getChorePayout(c);
         const schedule = scheduleFor(c, new Date());
         return `
           <div class="chore-item ${c.done ? 'done' : ''}">
@@ -2005,9 +2016,8 @@
               <div class="chore-info">
                 <div class="chore-name">${escapeHtml(c.title)}</div>
                 <div class="chore-meta">
-                  <span style="color:var(--gold);font-weight:700">+${coinAmount(finalCoins)}</span>
+                  <span style="color:var(--gold);font-weight:700">+${coinAmount(1)}</span>
                   <span>${c.cadence === "daily" ? "Resets tonight" : `${c.done ? "Resets " + dayLabel(schedule.next) : "Due " + dayLabel(schedule.due)}`}</span>
-                  ${agingPct > 0 && !c.done ? `<span class="bounty-pill">🔥 Aging +${agingPct}%</span>` : ''}
                 </div>
               </div>
             </div>
@@ -2034,10 +2044,11 @@
                 <div style="font-weight:700;font-size:15px">${escapeHtml(r.title)}</div>
                 <div style="font-size:12px;color:var(--gold);font-weight:600">${coinAmount(r.cost)}</div>
               </div>
-              <div style="display:flex;gap:6px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
                 <button class="btn btn-sm ${isPinned ? 'btn-emerald' : ''}" onclick="pinReward(${jsArg(r.id)})">${isPinned ? 'Pinned' : 'Pin'}</button>
                 <button class="btn btn-sm btn-gold" onclick="redeemReward(${jsArg(r.id)})">Redeem</button>
-                <button class="btn btn-sm" onclick="deleteReward(${jsArg(r.id)})">✕</button>
+                <button class="btn btn-sm" onclick="openRewardForm(${jsArg(r.id)})">Edit</button>
+                <button class="btn btn-sm" aria-label="Delete reward" onclick="deleteReward(${jsArg(r.id)})">✕</button>
               </div>
             </div>
             <div class="gold-bar-track" style="height:7px"><div class="gold-bar-fill" style="width:${pct}%"></div></div>
@@ -2078,7 +2089,7 @@
           </div>
           <div class="wisdom-quote">${escapeHtml(w.text)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-sm btn-gold" onclick="reuseWisdom(${jsArg(w.id)}, event)">I thought of / reused this (+${coinAmount(1)})</button>
+            <button class="btn btn-sm btn-gold" onclick="reuseWisdom(${jsArg(w.id)}, event)">I thought of / reused this</button>
             <button class="btn btn-sm btn-crimson" onclick="deleteWisdom(${jsArg(w.id)})">Delete</button>
           </div>
         </div>
@@ -2096,7 +2107,7 @@
     window.deleteGoal = id => deleteItem('goals',id);
     window.deleteChore = id => deleteItem('chores',id);
     window.pinReward = id => { state.pinnedRewardId = id; saveState(); renderAll(); };
-    window.deleteReward = id => { state.rewards = state.rewards.filter(r => r.id !== id); saveState(); renderAll(); };
+    window.deleteReward = id => deleteItem('rewards',id);
     window.redeemReward = id => {
       const r = state.rewards.find(x => x.id === id);
       if (!r) return;
@@ -2112,13 +2123,13 @@
       playTone('coin');
       saveState(); renderShop();
     };
-    window.reuseWisdom = (id, ev) => {
+    window.reuseWisdom = id => {
       const w = state.wisdom.find(x => x.id === id);
       if (!w) return;
       w.reused += 1;
       playTone('coin');
       haptic(18);
-      awardCoins(1, '', ev);
+      saveState(); renderWisdom();
     };
     window.deleteWisdom = id => {
       state.wisdom = state.wisdom.filter(w => w.id !== id);
@@ -2168,8 +2179,8 @@
       fg.progress = Math.min(100, fg.progress + 5);
       playTone('coin');
       haptic(20);
-      awardCoins(15, 'Step', ev);
-      setRobotMood('happy', `<strong>Progress logged on "${escapeHtml(fg.title)}" (${fg.progress}%).</strong> +${coinAmount(15)} momentum bonus.`);
+      saveState(); renderAll();
+      setRobotMood('happy', `<strong>Progress logged on "${escapeHtml(fg.title)}" (${fg.progress}%).</strong>`);
     });
 
     function extendGoal(days, cost) {
@@ -2182,8 +2193,8 @@
       saveState(); renderAll();
       popCoins(`+${days}d`);
     }
-    document.getElementById('extend7Btn').addEventListener('click', () => extendGoal(7, 50));
-    document.getElementById('extend30Btn').addEventListener('click', () => extendGoal(30, 150));
+    document.getElementById('extend7Btn').addEventListener('click', () => extendGoal(7, 2));
+    document.getElementById('extend30Btn').addEventListener('click', () => extendGoal(30, 5));
 
     document.getElementById('achieveGoalBtn').addEventListener('click', ev => {
       const fg = getFeaturedGoal();
@@ -2195,7 +2206,7 @@
       haptic([40, 40, 80]);
       burstConfetti();
       awardCoins(fg.reward, 'Jackpot!', ev);
-      setRobotMood('happy', `<strong>Goal Achieved: ${escapeHtml(fg.title)}!</strong> Massive +${coinAmount(fg.reward)} payout unlocked.`);
+      setRobotMood('happy', `<strong>Goal Achieved: ${escapeHtml(fg.title)}!</strong> +${coinAmount(fg.reward)} earned.`);
     });
 
     document.getElementById('blitzBox').addEventListener('click', () => {
@@ -2217,20 +2228,10 @@
     document.getElementById('vaultScratchBox').addEventListener('click', () => {
       if (!state.vaultReady) return;
       state.vaultReady = false;
-      const roll = Math.random();
-      let resultHtml = '';
-      if (roll < 0.45) {
-        const bonus = [40, 60, 85, 120][Math.floor(Math.random() * 4)];
-        state.coins += bonus;
-        resultHtml = `<div style="font-size:32px">🪙</div><div style="font-weight:800;font-size:19px;color:var(--gold)">+${bonus} Bonus Coins!</div>`;
-      } else if (roll < 0.75 || !state.miniTreats.length) {
-        state.boosterUntil = Date.now() + 30 * 60 * 1000;
-        resultHtml = `<div style="font-size:32px">⚡</div><div style="font-weight:800;font-size:18px;color:var(--cyan)">2x Coin Booster (30 mins)!</div>`;
-      } else {
-        const treat = state.miniTreats[Math.floor(Math.random() * state.miniTreats.length)];
-        state.vouchers.unshift({ id: 'v_' + Date.now(), title: 'Vault Drop: ' + treat, date: dateKey() });
-        resultHtml = `<div style="font-size:32px">🎁</div><div style="font-weight:800;font-size:17px;color:var(--emerald)">Mini-Treat Unlocked!</div><div style="font-size:13px;margin-top:4px">${escapeHtml(treat)}</div>`;
-      }
+      const treat = state.miniTreats.length
+        ? state.miniTreats[Math.floor(Math.random() * state.miniTreats.length)] : VAULT_FALLBACK;
+      state.vouchers.unshift({ id: 'v_' + crypto.randomUUID(), title: 'Vault Drop: ' + treat, date: dateKey() });
+      const resultHtml = `<div style="font-size:32px">🎁</div><div style="font-weight:800;font-size:17px;color:var(--emerald)">Mini-Treat Unlocked!</div><div style="font-size:13px;margin-top:4px">${escapeHtml(treat)}</div>`;
       document.getElementById('vaultScratchBox').innerHTML = resultHtml;
       playTone('jackpot');
       haptic([30, 40, 70]);
@@ -2240,8 +2241,8 @@
     });
 
     document.getElementById('buyShieldBtn').addEventListener('click', () => {
-      if (state.coins < 120) return alert('You need 120 coins for a Streak Shield.');
-      state.coins -= 120;
+      if (state.coins < 5) return alert('You need 5 coins for a Streak Shield.');
+      state.coins -= 5;
       state.shields += 1;
       playTone('coin');
       saveState(); renderAll();
@@ -2319,20 +2320,32 @@
     function openGoalForm(id) {
       editingGoal = state.goals.find(g => g.id === id) || null;
       const goal = editingGoal;
-      byId('goalFormHeading').textContent = goal ? 'Edit Goal' : 'New Long-Term Goal';
+      byId('goalFormHeading').textContent = goal ? 'Edit Goal' : 'New Goal';
       byId('gTitleIn').value = goal?.title || '';
       byId('gSubIn').value = goal?.subtitle || '';
       byId('gDateIn').value = goal ? dateKey(new Date(goal.targetISO)) : dateKey(new Date(Date.now() + 90 * DAY));
-      byId('gRewardIn').value = goal?.reward ?? 1500;
+      byId('gRewardIn').value = goal?.reward ?? 150;
+      syncGoalTier();
+      byId('gTierIn').disabled = Boolean(goal?.achieved);
       byId('gRewardIn').disabled = Boolean(goal?.achieved);
       openModal('modalGoal');
     }
+    function syncGoalTier() {
+      const amount = Number(byId('gRewardIn').value);
+      byId('gTierIn').value = GOAL_TIERS.includes(amount) ? String(amount) : '';
+    }
+    byId('gTierIn').addEventListener('change', () => {
+      if (byId('gTierIn').value) byId('gRewardIn').value = byId('gTierIn').value;
+      else byId('gRewardIn').focus();
+    });
+    byId('gRewardIn').addEventListener('input', syncGoalTier);
     byId('openAddGoalBtn').addEventListener('click', () => openGoalForm());
     byId('saveGoalBtn').addEventListener('click', () => {
       const title = byId('gTitleIn').value.trim();
       const subtitle = byId('gSubIn').value.trim();
       const dateVal = byId('gDateIn').value;
-      const reward = Math.max(50, Math.round(Number(byId('gRewardIn').value) || 1000));
+      const reward = Number(byId('gRewardIn').value);
+      if (!editingGoal?.achieved && (!Number.isSafeInteger(reward) || reward < 1)) return alert('Enter a whole number of coins, at least 1.');
       if (!title || !dateVal) return alert('Enter a title and target date.');
       const targetISO = editingGoal && dateVal === dateKey(new Date(editingGoal.targetISO))
         ? editingGoal.targetISO : new Date(dateVal + 'T23:59:59').toISOString();
@@ -2374,7 +2387,6 @@
       byId('saveChoreBtn').textContent = chore ? 'Save Changes' : 'Add Chore';
       byId('cTitleIn').value = chore?.title || '';
       byId('cCadenceIn').value = chore?.cadence || state.activeCadence;
-      byId('cCoinsIn').value = chore?.coins ?? 25;
       choreScheduleForm(chore?.schedule);
       openModal('modalChore');
     }
@@ -2384,7 +2396,7 @@
     byId('saveChoreBtn').addEventListener('click', () => {
       const title = byId('cTitleIn').value.trim();
       const cadence = byId('cCadenceIn').value;
-      const coins = Math.max(5, Math.round(Number(byId('cCoinsIn').value) || 20));
+      const coins = 1;
       if (!title) return alert('Enter a chore name.');
       const day = byId('cDueIn').value;
       const schedule = cadence === 'daily' ? {} : {
@@ -2395,20 +2407,40 @@
       const now = new Date();
       runScheduleChecks(now);
       const {start} = scheduleFor({cadence,schedule},now);
-      if (editingChore) Object.assign(editingChore,{title,cadence,coins,schedule,periodStart:start});
+      if (editingChore) {
+        if (editingChore.coinAwardedPeriod === editingChore.periodStart || editingChore.done) editingChore.coinAwardedPeriod = start;
+        Object.assign(editingChore,{title,cadence,coins,schedule,periodStart:start});
+      }
       else state.chores.push({id:'c_' + crypto.randomUUID(),title,cadence,coins,schedule,periodStart:start,done:false,overdueDays:0});
       state.activeCadence = cadence;
       runScheduleChecks(now);
       saveState(); renderAll(); closeModal('modalChore');
     });
 
-    document.getElementById('openAddRewardBtn').addEventListener('click', () => openModal('modalReward'));
-    document.getElementById('saveRewardBtn').addEventListener('click', () => {
-      const title = document.getElementById('rTitleIn').value.trim();
-      const cost = Math.max(10, Number(document.getElementById('rCostIn').value) || 200);
+    window.openRewardForm = function (id) {
+      editingReward = state.rewards.find(r => r.id === id) || null;
+      byId('rewardFormHeading').textContent = editingReward ? 'Edit Shop Treat' : 'Add Shop Treat';
+      byId('saveRewardBtn').textContent = editingReward ? 'Save Changes' : 'Add Treat';
+      byId('rTitleIn').value = editingReward?.title || '';
+      byId('rCostIn').value = editingReward?.cost ?? SHOP_PRESETS.free.cost;
+      byId('rTierIn').value = '';
+      openModal('modalReward');
+    };
+    byId('openAddRewardBtn').addEventListener('click', () => openRewardForm());
+    byId('rTierIn').addEventListener('change', () => {
+      const preset = SHOP_PRESETS[byId('rTierIn').value];
+      if (preset) {
+        byId('rTitleIn').value = preset.title;
+        byId('rCostIn').value = preset.cost;
+      }
+    });
+    byId('saveRewardBtn').addEventListener('click', () => {
+      const title = byId('rTitleIn').value.trim();
+      const cost = Number(byId('rCostIn').value);
       if (!title) return alert('Enter a reward name.');
-      state.rewards.push({ id: 'r_' + Date.now(), title, cost });
-      document.getElementById('rTitleIn').value = '';
+      if (!Number.isSafeInteger(cost) || cost < 1) return alert('Enter a whole number of coins, at least 1.');
+      if (editingReward) Object.assign(editingReward, {title,cost});
+      else state.rewards.push({id:'r_' + crypto.randomUUID(),title,cost});
       saveState(); renderAll(); closeModal('modalReward');
     });
 
@@ -2452,7 +2484,7 @@
         if (!Array.isArray(b[key]) || !b[key].every(item => item && isText(item.id) && valid(item)) ||
             new Set(b[key].map(item => item.id)).size !== b[key].length) throw new Error('Backup records invalid');
       }
-      return normalizeState(b);
+      return normalizeState({ ...b, economyVersion: b.economyVersion === 1 ? 1 : 0 });
     }
     function activateBackup(next) {
       // Save first so storage errors leave the currently displayed app untouched.
@@ -2510,6 +2542,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(async registration => {
         const checkUpdate = () => { if (!document.hidden && navigator.onLine) registration.update().catch(() => {}); };
+        checkUpdate();
         window.addEventListener('focus', checkUpdate);
         document.addEventListener('visibilitychange', checkUpdate);
         await navigator.serviceWorker.ready;

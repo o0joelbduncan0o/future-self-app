@@ -1,4 +1,4 @@
-const RELEASE = 'v3';
+const RELEASE = 'v4';
 const CACHE_PREFIX = 'future-self-shell:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + RELEASE;
 const SHELL_VERSION_URL = new URL('./index.html?release=' + RELEASE, self.registration.scope);
@@ -22,6 +22,10 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+self.addEventListener('message', event => {
+  if (event.data === 'get-release') event.ports[0]?.postMessage(RELEASE);
+});
+
 self.addEventListener('fetch',event => {
   const request = event.request;
   const url = new URL(request.url);
