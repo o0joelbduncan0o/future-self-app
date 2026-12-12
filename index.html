@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-release="v3">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -170,6 +170,11 @@
     }
 
     .coin-icon svg { width: 100%; height: 100%; }
+    .coin-glyph {
+      display:inline-block; width:1em; height:1em; margin-left:.25em; vertical-align:-.15em;
+      background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.7' fill='%23eda62c' stroke='%23fff1aa' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='12' r='8' fill='%23ffc83d' stroke='%23a45a0b' stroke-width='1.1'/%3E%3Cpath d='M12 6.5l1.65 3.3 3.65.55-2.65 2.6.63 3.65L12 14.87l-3.28 1.73.63-3.65-2.65-2.6 3.65-.55z' fill='%238b4d07'/%3E%3C/svg%3E");
+    }
+    .coin-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .goal-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:7px; }
     .form-hint { font-size:12px; line-height:1.4; color:var(--text-sub); }
     .form-field { display:grid; gap:4px; font-size:12px; color:var(--text-sub); }
@@ -1022,9 +1027,9 @@
 
           <div class="goal-controls">
             <button class="btn btn-sm" id="stepGoalBtn">+5% Progress</button>
-            <button class="btn btn-sm" id="extend7Btn">Extend +7d (50c)</button>
-            <button class="btn btn-sm" id="extend30Btn">Extend +30d (150c)</button>
-            <button class="btn btn-sm btn-gold" id="achieveGoalBtn">Achieve (+<span id="fgReward">1500</span>c)</button>
+            <button class="btn btn-sm" id="extend7Btn">Extend +7d (50<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
+            <button class="btn btn-sm" id="extend30Btn">Extend +30d (150<span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
+            <button class="btn btn-sm btn-gold" id="achieveGoalBtn">Achieve (+<span id="fgReward">1500</span><span class="coin-glyph"><span class="coin-sr"> coins</span></span>)</button>
           </div>
         </div>
       </div>
@@ -1052,7 +1057,7 @@
       <div class="pinned-target" id="pinnedTargetBox">
         <div class="progress-meta" style="margin-bottom:6px">
           <span class="progress-label">🎯 Active Target: <span id="pinName">Guilt-free takeaway</span></span>
-          <span class="progress-nums" id="pinNums">0 / 300c</span>
+          <span class="progress-nums" id="pinNums">0 / 300<span class="coin-glyph"><span class="coin-sr"> coins</span></span></span>
         </div>
         <div class="gold-bar-track">
           <div class="gold-bar-fill" id="pinBar" style="width:0%"></div>
@@ -1102,7 +1107,7 @@
           <div style="font-weight:700;font-size:15px">🛡️ Streak Shield</div>
           <div style="font-size:12.5px;color:var(--text-sub)">Protects your daily streak if you miss a day.</div>
         </div>
-        <button class="btn btn-gold btn-sm" id="buyShieldBtn">120c</button>
+        <button class="btn btn-gold btn-sm" id="buyShieldBtn">120<span class="coin-glyph"><span class="coin-sr"> coins</span></span></button>
       </div>
 
       <div class="section-row">
@@ -1167,7 +1172,7 @@
 
       <div class="section-row">
         <h2>Saved Wisdom Bank</h2>
-        <span style="font-size:12px;color:var(--gold);font-weight:600">+1c per reuse</span>
+        <span style="font-size:12px;color:var(--gold);font-weight:600">+1<span class="coin-glyph"><span class="coin-sr"> coins</span></span> per reuse</span>
       </div>
       <div id="wisdomList"></div>
     </section>
@@ -1292,6 +1297,7 @@
         </label>
         <button class="btn" id="undoBackupRestore" hidden>Undo Last Restore</button>
         <p id="backupStatus" class="form-hint" role="status"></p>
+        <p class="form-hint">Version 3</p>
         <p id="offlineStatus" class="form-hint" role="status">Preparing offline access…</p>
         <button class="btn" id="startBlankBtn">Start with a Blank App</button>
         <button class="btn btn-crimson" id="resetDataBtn">Reset to Examples</button>
@@ -1301,6 +1307,8 @@
   </div>
 
   <script>
+    const COIN_GLYPH = '<span class="coin-glyph"><span class="coin-sr"> coins</span></span>';
+    const coinAmount = value => Number(value).toLocaleString() + COIN_GLYPH;
     const STORAGE_KEY = 'future_self_os_v1';
     const RESTORE_KEY = STORAGE_KEY + '_before_restore';
     const MIGRATION_KEY = STORAGE_KEY + '_before_schedule_update';
@@ -1553,10 +1561,14 @@
       } catch {}
     }
 
-    function popCoins(text, x = window.innerWidth / 2, y = window.innerHeight * 0.35) {
+    function popCoins(text, x = window.innerWidth / 2, y = window.innerHeight * 0.35, amount = null) {
       const el = document.createElement('div');
       el.className = 'coin-pop';
-      el.textContent = text;
+      if (amount === null) el.textContent = text;
+      else {
+        el.innerHTML = '+' + coinAmount(amount);
+        if (text) el.append(' ' + text);
+      }
       el.style.left = x + 'px';
       el.style.top = y + 'px';
       document.body.appendChild(el);
@@ -1735,7 +1747,7 @@
       renderAll();
       const x = ev ? ev.clientX : window.innerWidth / 2;
       const y = ev ? ev.clientY : window.innerHeight * 0.32;
-      popCoins(popLabel || `+${amount}c`, x, y);
+      popCoins(popLabel, x, y, amount);
     }
 
     function resetVaultModalUI() {
@@ -1773,11 +1785,11 @@
       playTone('coin');
       haptic([20, 30, 35]);
       burstConfetti();
-      awardCoins(finalCoins, `+${finalCoins}c`, ev);
+      awardCoins(finalCoins, '', ev);
 
       setRobotMood(
         'happy',
-        `<strong>Nice work on "${escapeHtml(chore.title)}".</strong> Banked <strong>+${finalCoins}c</strong>. Keep the chain alive while your multiplier is hot.`,
+        `<strong>Nice work on "${escapeHtml(chore.title)}".</strong> Banked <strong>+${coinAmount(finalCoins)}</strong>. Keep the chain alive while your multiplier is hot.`,
         `<button class="btn btn-sm" onclick="setRobotMood('idle')">Dismiss</button>`
       );
 
@@ -1899,7 +1911,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
               <div>
                 <div style="font-weight:700;font-size:15px">${escapeHtml(g.title)} ${g.achieved ? '🏆' : ''}</div>
-                <div style="font-size:12px;color:var(--text-sub)">${daysLeft}d left · ${Number(g.progress)}% · Jackpot ${Number(g.reward)}c</div>
+                <div style="font-size:12px;color:var(--text-sub)">${daysLeft}d left · ${Number(g.progress)}% · Jackpot ${coinAmount(g.reward)}</div>
               </div>
             </div>
             <div class="goal-actions">
@@ -1956,11 +1968,11 @@
         const pct = Math.min(100, Math.round((state.coins / pin.cost) * 100));
         const away = Math.max(0, pin.cost - state.coins);
         document.getElementById('pinName').textContent = pin.title;
-        document.getElementById('pinNums').textContent = away === 0 ? 'Ready to claim!' : `${away}c away`;
+        document.getElementById('pinNums').innerHTML = away === 0 ? 'Ready to claim!' : `${coinAmount(away)} away`;
         document.getElementById('pinBar').style.width = `${pct}%`;
       } else {
         byId('pinName').textContent = 'No reward pinned';
-        byId('pinNums').textContent = '';
+        byId('pinNums').innerHTML = '';
         byId('pinBar').style.width = '0%';
       }
 
@@ -1993,7 +2005,7 @@
               <div class="chore-info">
                 <div class="chore-name">${escapeHtml(c.title)}</div>
                 <div class="chore-meta">
-                  <span style="color:var(--gold);font-weight:700">+${finalCoins}c</span>
+                  <span style="color:var(--gold);font-weight:700">+${coinAmount(finalCoins)}</span>
                   <span>${c.cadence === "daily" ? "Resets tonight" : `${c.done ? "Resets " + dayLabel(schedule.next) : "Due " + dayLabel(schedule.due)}`}</span>
                   ${agingPct > 0 && !c.done ? `<span class="bounty-pill">🔥 Aging +${agingPct}%</span>` : ''}
                 </div>
@@ -2020,7 +2032,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
               <div>
                 <div style="font-weight:700;font-size:15px">${escapeHtml(r.title)}</div>
-                <div style="font-size:12px;color:var(--gold);font-weight:600">${Number(r.cost)} coins</div>
+                <div style="font-size:12px;color:var(--gold);font-weight:600">${coinAmount(r.cost)}</div>
               </div>
               <div style="display:flex;gap:6px">
                 <button class="btn btn-sm ${isPinned ? 'btn-emerald' : ''}" onclick="pinReward(${jsArg(r.id)})">${isPinned ? 'Pinned' : 'Pin'}</button>
@@ -2054,7 +2066,7 @@
     function renderWisdom() {
       const list = document.getElementById('wisdomList');
       if (!state.wisdom.length) {
-        list.innerHTML = `<div class="glass-card" style="color:var(--text-sub);font-size:13px">Heart any advice you like and it stays here permanently. Tap reuse anytime you apply it for +1c.</div>`;
+        list.innerHTML = `<div class="glass-card" style="color:var(--text-sub);font-size:13px">Heart any advice you like and it stays here permanently. Tap reuse anytime you apply it for +${coinAmount(1)}.</div>`;
         return;
       }
 
@@ -2066,7 +2078,7 @@
           </div>
           <div class="wisdom-quote">${escapeHtml(w.text)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-sm btn-gold" onclick="reuseWisdom(${jsArg(w.id)}, event)">I thought of / reused this (+1c)</button>
+            <button class="btn btn-sm btn-gold" onclick="reuseWisdom(${jsArg(w.id)}, event)">I thought of / reused this (+${coinAmount(1)})</button>
             <button class="btn btn-sm btn-crimson" onclick="deleteWisdom(${jsArg(w.id)})">Delete</button>
           </div>
         </div>
@@ -2106,7 +2118,7 @@
       w.reused += 1;
       playTone('coin');
       haptic(18);
-      awardCoins(1, '+1c', ev);
+      awardCoins(1, '', ev);
     };
     window.deleteWisdom = id => {
       state.wisdom = state.wisdom.filter(w => w.id !== id);
@@ -2156,8 +2168,8 @@
       fg.progress = Math.min(100, fg.progress + 5);
       playTone('coin');
       haptic(20);
-      awardCoins(15, '+15c Step', ev);
-      setRobotMood('happy', `<strong>Progress logged on "${escapeHtml(fg.title)}" (${fg.progress}%).</strong> +15c momentum bonus.`);
+      awardCoins(15, 'Step', ev);
+      setRobotMood('happy', `<strong>Progress logged on "${escapeHtml(fg.title)}" (${fg.progress}%).</strong> +${coinAmount(15)} momentum bonus.`);
     });
 
     function extendGoal(days, cost) {
@@ -2182,8 +2194,8 @@
       playTone('jackpot');
       haptic([40, 40, 80]);
       burstConfetti();
-      awardCoins(fg.reward, `+${fg.reward}c JACKPOT!`, ev);
-      setRobotMood('happy', `<strong>Goal Achieved: ${escapeHtml(fg.title)}!</strong> Massive +${fg.reward.toLocaleString()}c payout unlocked.`);
+      awardCoins(fg.reward, 'Jackpot!', ev);
+      setRobotMood('happy', `<strong>Goal Achieved: ${escapeHtml(fg.title)}!</strong> Massive +${coinAmount(fg.reward)} payout unlocked.`);
     });
 
     document.getElementById('blitzBox').addEventListener('click', () => {
@@ -2496,7 +2508,10 @@
     window.addEventListener('focus',refreshSchedule);
     document.addEventListener('visibilitychange',() => { if (!document.hidden) refreshSchedule(); });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then(async () => {
+      navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(async registration => {
+        const checkUpdate = () => { if (!document.hidden && navigator.onLine) registration.update().catch(() => {}); };
+        window.addEventListener('focus', checkUpdate);
+        document.addEventListener('visibilitychange', checkUpdate);
         await navigator.serviceWorker.ready;
         byId('offlineStatus').textContent = 'Ready to open offline on this browser.';
       }).catch(() => { byId('offlineStatus').textContent = 'Offline access could not be set up. Open while connected.'; });
