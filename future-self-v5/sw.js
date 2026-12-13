@@ -2,7 +2,7 @@ const scope = new URL(self.registration.scope);
 const shell = new URL('./', scope).href;
 const indexPath = new URL('index.html', scope).pathname;
 const prefix = 'future-self-v5-shell:' + scope.href + ':';
-const cacheName = prefix + '3';
+const cacheName = prefix + '4';
 const assets = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png']
   .map(path => new URL(path, scope).href));
 

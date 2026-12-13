@@ -192,10 +192,21 @@
     background:rgba(10,11,26,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border-top:1px solid var(--line);
   }
-  .tabbar-inner{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tabbar-inner{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
   .tab{padding:8px 2px 6px;border-radius:15px;color:var(--muted);font-weight:800;font-size:.86rem;
     display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;transition:all .18s ease}
   .tab .ticon{font-size:1.35rem;line-height:1}
+  .tab{font-size:.75rem}
+  #panel-artie{border:1px solid rgba(99,183,255,.28);border-radius:24px;padding:14px;
+    background-color:#061326;background-image:radial-gradient(circle at 18% 15%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 76% 30%,#a5dfffaa 0 1px,transparent 2px),radial-gradient(circle at 32% 62%,#fff8 0 1px,transparent 2px),radial-gradient(ellipse at 50% 8%,#244875 0,transparent 60%),linear-gradient(170deg,#081d37,#060b19);background-size:97px 93px,131px 117px,183px 167px,auto,auto}
+  .artie-hero{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0}
+  .artie-hero svg{width:148px;height:162px;max-width:45vw}
+  .artie-hero button{padding:0;line-height:0}
+  .artie-hero h2{font-size:1.7rem;color:#eaf6ff}
+  .artie-tip{padding:15px;border-radius:16px;border:1px solid rgba(78,168,255,.45);background:rgba(4,15,34,.78);margin-top:14px;overflow-wrap:anywhere}
+  .artie-faces{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .artie-faces .btn{flex:1;min-width:75px;padding:10px 5px;font-size:.8rem}
+  .artie-faces .btn[aria-pressed="true"]{border-color:#72c9ff;background:rgba(78,168,255,.27)}
   .tab[aria-selected="true"]{color:#fff;background:linear-gradient(145deg,rgba(139,108,255,.5),rgba(255,95,162,.4));
     box-shadow:0 8px 20px rgba(139,108,255,.35)}
   .panel{display:none;animation:panelIn .32s ease}
@@ -362,6 +373,24 @@
       <div id="quoteList"></div>
     </div>
 
+    <div class="card" id="coinAdjustmentCard">
+      <h2>Adjust your tokens</h2>
+      <p class="muted small">Record a decision and choose how many tokens to remove. Only you decide. This won't change tokens you have earned or your goal progress.</p>
+      <label for="adjustReason">What would you like to record?</label>
+      <input id="adjustReason" type="text" maxlength="160" placeholder="Your decision" autocomplete="off">
+      <fieldset style="border:0;padding:0;margin:14px 0 0">
+        <legend class="small" style="font-weight:800">Was this a redeemed prize?</legend>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input style="width:20px;min-height:20px;height:20px;flex:none" type="radio" name="adjustPrize" value="yes"> Yes, this was a redeemed prize</label>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input style="width:20px;min-height:20px;height:20px;flex:none" type="radio" name="adjustPrize" value="no"> No, this wasn't a redeemed prize</label>
+      </fieldset>
+      <p class="tiny" style="margin-top:8px">A redeemed prize doesn't cost extra tokens. Mark its voucher as used in Rewards.</p>
+      <label for="adjustAmount">Tokens to remove</label>
+      <input id="adjustAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="Choose an amount">
+      <button class="btn ghost block" id="adjustPreviewBtn" type="button" style="margin-top:14px">Review adjustment</button>
+      <p id="adjustStatus" class="tiny" role="status" aria-live="polite" style="margin-top:9px"></p>
+      <div id="adjustHistory"></div>
+    </div>
+
     <div class="card">
       <h2>Already did something</h2>
       <p class="muted small">Put it in and the app decides whether it was token-worthy. Sometimes the answer is no, and that no is what makes the yes mean something.</p>
@@ -426,8 +455,78 @@
     </div>
   </section>
 
-  <!-- FUTURE -->
-  <section class="panel" id="panel-future" aria-label="Future">
+  <!-- ARTIE -->
+  <section class="panel" id="panel-artie" aria-label="Artie">
+    <div class="artie-hero">
+      <button id="artieRobot" type="button" aria-label="Artie: show a tip"><svg id="robotSvg" role="img" viewBox="0 0 180 195" width="148" height="162" aria-label="Artie, your robot mascot">
+            <defs>
+              <linearGradient id="metalLight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f2f7ff" />
+                <stop offset="45%" stop-color="#b8cce2" />
+                <stop offset="100%" stop-color="#5d7898" />
+              </linearGradient>
+              <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3c516d" />
+                <stop offset="100%" stop-color="#142238" />
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#172436" />
+                <stop offset="40%" stop-color="#050a14" />
+                <stop offset="100%" stop-color="#0b182c" />
+              </linearGradient>
+              <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Shoulders & Chest -->
+            <path d="M18,195 C22,155 44,140 72,135 L108,135 C136,140 158,155 162,195 Z" fill="url(#metalLight)" stroke="#8eb4d9" stroke-width="1.2" />
+            <path d="M54,195 L64,148 L116,148 L126,195 Z" fill="url(#metalDark)" opacity="0.85" />
+            <path d="M72,164 L108,164" stroke="#38d6ff" stroke-width="2" opacity="0.7" />
+            <!-- Neck -->
+            <rect x="74" y="116" width="32" height="24" rx="8" fill="url(#metalDark)" />
+            <path d="M78,124 L102,124 M78,131 L102,131" stroke="#6d8cb0" stroke-width="1.5" />
+            <!-- Ear Pods -->
+            <ellipse cx="42" cy="74" rx="10" ry="18" fill="url(#metalLight)" stroke="#5b7796" stroke-width="1.5" />
+            <ellipse cx="42" cy="74" rx="5" ry="10" fill="#172840" stroke="#38d6ff" stroke-width="1.2" />
+            <ellipse cx="138" cy="74" rx="10" ry="18" fill="url(#metalLight)" stroke="#5b7796" stroke-width="1.5" />
+            <ellipse cx="138" cy="74" rx="5" ry="10" fill="#172840" stroke="#38d6ff" stroke-width="1.2" />
+            <!-- Head Shell -->
+            <path d="M46,64 C46,28 66,18 90,18 C114,18 134,28 134,64 L131,96 C128,116 112,126 90,126 C68,126 52,116 49,96 Z" fill="url(#metalLight)" stroke="#dcecff" stroke-width="1.3" />
+            <!-- Forehead seam -->
+            <path d="M62,28 C78,24 102,24 118,28" stroke="#6c89aa" stroke-width="1.2" fill="none" opacity="0.7" />
+            <!-- Blank Glossy Visor -->
+            <path d="M54,56 C58,44 74,40 90,40 C106,40 122,44 126,56 L123,88 C120,99 107,104 90,104 C73,104 60,99 57,88 Z" fill="url(#visorGrad)" stroke="#2c4464" stroke-width="1.5" />
+            <!-- Subtle Visor Specular Reflection -->
+            <path d="M62,48 C74,44 92,43 108,46" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.22" fill="none" />
+            <!-- Chin detail -->
+            <path d="M80,114 L100,114" stroke="#536d8d" stroke-width="2" stroke-linecap="round" />
+
+            <!-- DYNAMIC VISOR FACE LAYER -->
+            <g id="robotFace" filter="url(#glowCyan)">
+              <rect x="69" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+              <rect x="96" y="69" width="15" height="3.5" rx="2" fill="#38d6ff" opacity="0.32" />
+            </g>
+          </svg></button>
+      <div><h2>Artie</h2><p class="small muted">Your companion for the journey</p><p class="tiny" id="artieMoodLabel" style="margin-top:8px">Happy</p></div>
+    </div>
+    <div class="artie-faces" aria-label="Artie's expressions">
+      <button class="btn ghost" data-artie-mood="happy" type="button" aria-pressed="true">Happy</button>
+      <button class="btn ghost" data-artie-mood="sad" type="button" aria-pressed="false">Sad</button>
+      <button class="btn ghost" data-artie-mood="wise" type="button" aria-pressed="false">Wise</button>
+    </div>
+    <div class="artie-tip">
+      <h3>Artie's tips</h3>
+      <p class="tiny" style="margin-top:6px">Choose a topic for a tip from Artie's original library.</p>
+      <label for="artieTopic">What's on your mind? <span class="tiny">(optional)</span></label>
+      <input id="artieTopic" type="text" maxlength="160" placeholder="A chore, writing or getting started">
+      <button id="artieTipBtn" class="btn block" type="button" style="margin-top:10px">Get a tip</button>
+      <p id="artieTipText" class="small" role="status" aria-live="polite" style="margin-top:12px">Tap Artie or choose Get a tip.</p>
+      <button id="artieAsk" class="btn ghost block" type="button" style="margin-top:14px">Ask an assistant about the app</button>
+      <p class="tiny" style="margin-top:7px">Opens a preview to share or copy. Artie's tips are built in, not a live AI chat.</p>
+      <button id="artieAdjust" class="btn ghost block" type="button" style="margin-top:14px">Adjust tokens</button>
+    </div>
     <div class="card">
       <p class="tiny" style="letter-spacing:.09em;text-transform:uppercase;font-weight:850">Future goal</p>
       <h2 style="font-size:1.55rem;margin-top:5px">Finish a poem you are proud of</h2>
@@ -443,6 +542,11 @@
         <div class="stat"><b id="futureWeekly">0</b><span>earned this week</span></div>
       </div>
     </div>
+  </section>
+
+  <!-- FUTURE -->
+  <section class="panel" id="panel-future" aria-label="Future">
+
 
     <div class="card">
       <h2>Recent proof</h2>
@@ -482,6 +586,7 @@
     <button class="tab" type="button" role="tab" data-tab="today" aria-selected="true"><span class="ticon" aria-hidden="true">◉</span>Today</button>
     <button class="tab" type="button" role="tab" data-tab="price" aria-selected="false"><span class="ticon" aria-hidden="true">◆</span>Price It</button>
     <button class="tab" type="button" role="tab" data-tab="rewards" aria-selected="false"><span class="ticon" aria-hidden="true">✦</span>Rewards</button>
+    <button class="tab" type="button" role="tab" data-tab="artie" aria-selected="false"><span class="ticon" aria-hidden="true">✧</span>Artie</button>
     <button class="tab" type="button" role="tab" data-tab="future" aria-selected="false"><span class="ticon" aria-hidden="true">➤</span>Future</button>
   </div>
 </nav>
@@ -493,6 +598,16 @@
     <p id="revealText" style="font-weight:800;font-size:1.1rem">Pricing your avoidance</p>
     <p class="muted small" id="revealSub" style="margin-top:6px"></p>
     <button class="btn gold block" id="revealClose" type="button" style="margin-top:20px" disabled>Lock it in</button>
+  </div>
+</div>
+
+<div class="overlay" id="adjustOverlay" role="dialog" aria-modal="true" aria-labelledby="adjustTitle">
+  <div class="reveal" style="text-align:left">
+    <h2 id="adjustTitle">Review token adjustment</h2>
+    <p id="adjustPreview" class="small" style="margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere"></p>
+    <p class="muted small" style="margin-top:8px">You can undo this later. Your earned totals and goal progress won't change.</p>
+    <button class="btn gold block" id="adjustConfirm" type="button" style="margin-top:15px">Remove tokens</button>
+    <button class="btn ghost block" id="adjustCancel" type="button" style="margin-top:9px">Cancel</button>
   </div>
 </div>
 
@@ -620,7 +735,7 @@ function defaultState(){
     vault:{date:todayKey(), opened:false, treat:""},
     decision:{date:todayKey(), claims:0, tokens:0},
     settings:{sound:true, haptics:true},
-    log:[]
+    log:[], adjustments:[]
   };
 }
 var state = loadState();
@@ -762,6 +877,7 @@ function animateBalance(){
 function earn(n, source, big){
   rollover();
   state.balance += n;
+  setArtieMood("happy");
   state.totalEarned += n;
   state.weekly.earned += n;
   state.daily.earned += n;
@@ -816,6 +932,7 @@ function render(){
   renderChores();
   renderQuotes();
   renderDecisionCap();
+  renderAdjustments();
   renderVault();
   renderRewards();
   renderVouchers();
@@ -1022,12 +1139,124 @@ function renderFuture(){
   document.getElementById("logList").innerHTML = html;
 }
 
+/* Artie's original robot expressions and prewritten tips. */
+var artieFaces = {"happy": "<path d=\"M68,68 Q75,60 82,68\" stroke=\"#22f59a\" stroke-width=\"3.6\" stroke-linecap=\"round\" fill=\"none\" />\n          <path d=\"M98,68 Q105,60 112,68\" stroke=\"#22f59a\" stroke-width=\"3.6\" stroke-linecap=\"round\" fill=\"none\" />\n          <path d=\"M75,84 Q90,96 105,84\" stroke=\"#22f59a\" stroke-width=\"3.6\" stroke-linecap=\"round\" fill=\"none\" />", "sad": "<line x1=\"68\" y1=\"64\" x2=\"82\" y2=\"70\" stroke=\"#ff4d6d\" stroke-width=\"3.5\" stroke-linecap=\"round\" />\n          <line x1=\"112\" y1=\"64\" x2=\"98\" y2=\"70\" stroke=\"#ff4d6d\" stroke-width=\"3.5\" stroke-linecap=\"round\" />\n          <path d=\"M76,91 Q90,80 104,91\" stroke=\"#ff4d6d\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" />", "wise": "<circle cx=\"75\" cy=\"69\" r=\"10.5\" stroke=\"#4ea8ff\" stroke-width=\"2.6\" fill=\"rgba(78,168,255,0.14)\" />\n          <circle cx=\"105\" cy=\"69\" r=\"10.5\" stroke=\"#4ea8ff\" stroke-width=\"2.6\" fill=\"rgba(78,168,255,0.14)\" />\n          <line x1=\"85.5\" y1=\"69\" x2=\"94.5\" y2=\"69\" stroke=\"#4ea8ff\" stroke-width=\"2.4\" />\n          <circle cx=\"75\" cy=\"69\" r=\"2.2\" fill=\"#9bd1ff\" />\n          <circle cx=\"105\" cy=\"69\" r=\"2.2\" fill=\"#9bd1ff\" />\n          <path d=\"M78,86 Q90,94 102,86\" stroke=\"#4ea8ff\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\" />"};
+var artieTips = {
+      clean: [
+        'Never clean a whole room in your head. Pick one category only: first gather every bit of rubbish, then dishes, then flat surfaces. Single-pass sorting beats overwhelm.',
+        'Pair the chore with a high-value audiobook or podcast you are only allowed to listen to while your hands are busy (temptation bundling).',
+        'Set a visible 8-minute timer and try to beat the clock. Time-boxing converts an open-ended slog into a finite sprint.'
+      ],
+      writing: [
+        'Separate drafting from judging. Write the worst possible version for 15 minutes without touching backspace; editing a bad page is ten times faster than staring at a blank one.',
+        'End every session mid-sentence or with one bullet note of what comes next (the Hemingway bridge), so tomorrow starts with zero cold-start friction.',
+        'Anchor writing to a physical cue rather than a mood: same seat, same notebook or file, first 5 minutes mandatory before you are allowed to stop.'
+      ],
+      admin: [
+        'Procrastination on admin is usually hidden ambiguity. Write down the exact physical first micro-step (e.g., "open the login page and copy the reference number") and do only that.',
+        'Batch low-energy admin into one 15-minute Blitz block right after a routine trigger like lunch, instead of letting it leak anxiety across your whole day.'
+      ],
+      general: [
+        'Shrink the starting threshold until it feels almost absurdly easy. Your brain resists the transition cost, not the work itself; once you cross 90 seconds, inertia flips to your side.',
+        'Use an "If-Then" implementation intention: decide the exact time and place ("When I finish dinner, I will immediately do 5 minutes of X"). Specific triggers double follow-through.',
+        'Look at the friction point right before the task. If you keep avoiding it, ask what single annoying setup step is blocking you and eliminate that step tonight.',
+        'Treat perfectionism as disguised procrastination. Aim for a 70% version completed today rather than a 100% version postponed indefinitely.'
+      ]
+    };
+var artieTipIndex = 0;
+function setArtieMood(mood){
+  if (!artieFaces[mood]) return;
+  document.getElementById("robotFace").innerHTML = artieFaces[mood];
+  document.getElementById("artieMoodLabel").textContent = mood.charAt(0).toUpperCase() + mood.slice(1);
+  document.querySelectorAll("[data-artie-mood]").forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-artie-mood") === mood ? "true" : "false"); });
+}
+function artieShowTip(){
+  var topic = document.getElementById("artieTopic").value.toLowerCase();
+  var group = /clean|kitchen|tidy|wash|laundry|vacuum|hoover|bin|dish|room|reset/.test(topic) ? "clean" : /write|poem|poetry|book|novel|draft|study|latin|learn/.test(topic) ? "writing" : /bill|email|admin|audit|car|tax|sheet|organise|organize|pay/.test(topic) ? "admin" : "general";
+  var pool = artieTips[group]; document.getElementById("artieTipText").textContent = pool[artieTipIndex++ % pool.length]; setArtieMood("wise");
+}
+document.querySelectorAll("[data-artie-mood]").forEach(function(btn){ btn.addEventListener("click",function(){ setArtieMood(btn.getAttribute("data-artie-mood")); }); });
+document.getElementById("artieRobot").addEventListener("click",artieShowTip);
+document.getElementById("artieTipBtn").addEventListener("click",artieShowTip);
+document.getElementById("artieAsk").addEventListener("click",function(){ document.getElementById("askAboutBtn").click(); });
+document.getElementById("artieAdjust").addEventListener("click",function(){ document.querySelector('.tab[data-tab="price"]').click(); document.getElementById("coinAdjustmentCard").scrollIntoView({behavior:"smooth",block:"start"}); });
+setArtieMood("happy");
+
+/* Manual adjustments: only the balance changes, never earned totals or goal progress. */
+var pendingAdjustment = null;
+function renderAdjustments(){
+  var list = document.getElementById("adjustHistory");
+  var rows = Array.isArray(state.adjustments) ? state.adjustments : [];
+  if (!rows.length){ list.innerHTML = ""; return; }
+  var html = '<h3 style="margin-top:20px">Token adjustments</h3>';
+  rows.forEach(function(item){
+    html += '<div class="log-item"><span class="grow">' + esc(item.reason) +
+      '<span class="tiny" style="display:block">' + fmtWhen(item.at) + (item.undoneAt ? ' · Undone ' + fmtWhen(item.undoneAt) : '') + '</span></span>' +
+      '<b>' + (item.undoneAt ? 'Restored ' : '−') + item.amount + '</b>' +
+      (item.undoneAt ? '' : '<button type="button" class="btn ghost" data-undo-adjustment="' + esc(item.id) + '" aria-label="Undo adjustment for ' + esc(item.reason) + '">Undo</button>') + '</div>';
+  });
+  list.innerHTML = html;
+}
+function closeAdjustment(){
+  pendingAdjustment = null;
+  document.getElementById("adjustOverlay").classList.remove("show");
+  document.getElementById("adjustPreviewBtn").focus();
+}
+document.getElementById("adjustPreviewBtn").addEventListener("click", function(){
+  var reason = document.getElementById("adjustReason").value.trim();
+  var prize = document.querySelector('input[name="adjustPrize"]:checked');
+  var status = document.getElementById("adjustStatus");
+  if (!reason){ status.textContent = "Add what you want to record first."; return; }
+  if (!prize){ status.textContent = "Choose whether this was a redeemed prize."; return; }
+  if (prize.value === "yes"){
+    status.textContent = "No tokens removed: redeemed prizes don't cost extra. Mark the voucher as used in Rewards.";
+    return;
+  }
+  var input = document.getElementById("adjustAmount");
+  var amount = Number(input.value);
+  if (!input.value || !Number.isSafeInteger(amount) || amount < 1){ status.textContent = "Choose a whole number of tokens to remove."; return; }
+  if (amount > state.balance){ status.textContent = "You only have " + state.balance + " tokens available."; return; }
+  status.textContent = "";
+  pendingAdjustment = {reason:reason, amount:amount};
+  document.getElementById("adjustPreview").textContent = reason + "\n\nRemove " + amount + (amount === 1 ? " token" : " tokens") + " from your balance of " + state.balance + ".";
+  document.getElementById("adjustOverlay").classList.add("show");
+  document.getElementById("adjustConfirm").focus();
+});
+document.getElementById("adjustCancel").addEventListener("click", closeAdjustment);
+document.getElementById("adjustConfirm").addEventListener("click", function(){
+  if (!pendingAdjustment) return;
+  if (pendingAdjustment.amount > state.balance){ closeAdjustment(); document.getElementById("adjustStatus").textContent = "Your balance has changed. Choose an amount within your balance."; return; }
+  var item = {id:"a" + Date.now() + "-" + Math.random().toString(36).slice(2), reason:pendingAdjustment.reason, amount:pendingAdjustment.amount, at:Date.now(), undoneAt:null};
+  state.balance -= item.amount;
+  if (!Array.isArray(state.adjustments)) state.adjustments = [];
+  state.adjustments.unshift(item);
+  save(); closeAdjustment();
+  document.getElementById("adjustReason").value = "";
+  document.getElementById("adjustAmount").value = "";
+  document.querySelectorAll('input[name="adjustPrize"]').forEach(function(el){ el.checked = false; });
+  render();
+  document.getElementById("adjustStatus").textContent = item.amount + (item.amount === 1 ? " token removed." : " tokens removed.");
+});
+document.getElementById("adjustHistory").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-undo-adjustment]");
+  if (!btn || !Array.isArray(state.adjustments)) return;
+  var item = state.adjustments.filter(function(x){ return x.id === btn.getAttribute("data-undo-adjustment"); })[0];
+  if (!item || item.undoneAt) return;
+  item.undoneAt = Date.now(); state.balance += item.amount;
+  save(); render();
+  document.getElementById("adjustStatus").textContent = "Adjustment undone. " + item.amount + (item.amount === 1 ? " token restored." : " tokens restored.");
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && document.getElementById("adjustOverlay").classList.contains("show")) closeAdjustment();
+});
+
 /* ---------- Ask about this: preview first; never read saved personal data ---------- */
 var askGuides = {
   today: "Today shows tokens and lets me claim completed tasks. Four bottles of water earn one token; the token-worthy list includes daily, weekly and monthly tasks. Reading or listening to an audiobook for at least 30 minutes earns one token once a day. The monthly spending check earns one token after uploading and reviewing spending.",
-  price: "Price It prices a task I have been putting off. A quote locks for 48 hours; an expired quote makes the same task worth one token less next time. The app also has a verdict for something I have already done.",
+  price: "Price It prices a task I have been putting off. A quote locks for 48 hours; an expired quote makes the same task worth one token less next time. The app also has a verdict for something I have already done and a manual, undoable token adjustment. A redeemed prize does not cost extra tokens.",
   rewards: "Rewards has a mystery vault, rewards shop and vouchers. The vault opens once after earning three tokens in a day; vouchers can expire.",
-  future: "Future shows goal progress and recent activity, settings, and backup export and import. My progress is stored on this device."
+  artie: "Artie is my robot mascot. Its expressions and built-in tips are not a live AI chat. This tab shows my goal progress. I am sharing this question to an external assistant.",
+  future: "Future shows recent activity, settings, and backup export and import. My progress is stored on this device."
 };
 var askOverlay = document.getElementById("askOverlay");
 var askPreview = document.getElementById("askPreview");
@@ -1036,7 +1265,7 @@ var askButton = document.getElementById("askAboutBtn");
 askButton.addEventListener("click", function(){
   var selected = document.querySelector('.tab[aria-selected="true"]');
   var tab = selected ? selected.getAttribute("data-tab") : "today";
-  var names = {today:"Today",price:"Price It",rewards:"Rewards",future:"Future"};
+  var names = {today:"Today",price:"Price It",rewards:"Rewards",artie:"Artie",future:"Future"};
   askPreview.value = "I have a question about Future Self, on the " + (names[tab] || "Today") + " tab.\n\n" + (askGuides[tab] || askGuides.today) + "\n\nMy question: ";
   askStatus.textContent = "Choose Share to open your phone’s share menu, or Copy to paste it yourself.";
   askOverlay.classList.add("show");
