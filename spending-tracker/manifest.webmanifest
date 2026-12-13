@@ -1,7 +1,7 @@
 {
   "id": "/future-self-app/spending-tracker/",
-  "name": "Spending Tracker",
-  "short_name": "Spending Tracker",
+  "name": "Money Story",
+  "short_name": "Money Story",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

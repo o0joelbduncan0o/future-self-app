@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0b1026"><title>Spending Tracker — local only</title>
+<meta name="theme-color" content="#0b1026"><title>Money Story — local only</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1026'/%3E%3Ccircle cx='50' cy='42' r='26' fill='%23ffc440'/%3E%3Ctext x='50' y='55' font-size='34' text-anchor='middle' font-family='Georgia' fill='%237a4a0a' font-weight='bold'%3E%C2%A3%3C/text%3E%3Cpath d='M14 88 L38 68 L56 78 L86 56 L86 88 Z' fill='%235eead4'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#3b2a6b 0,transparent 60%),radial-gradient(700px 450px at -10% 20%,#123a4a 0,transparent 55%),#0b1026;color:#f4f1e8;font-size:18px;line-height:1.45;padding:18px 14px 110px}
@@ -29,7 +29,7 @@ section[hidden]{display:none}.answer{background:rgba(255,209,102,.12);border:1px
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header><p class="gold" style="font-weight:800;letter-spacing:.08em">LOCAL ONLY · NO ACCOUNT · NO UPLOAD</p>
-<h1>Spending Tracker</h1><p class="muted">See where the money went, ask plain questions, and keep every transaction on this device.</p></header>
+<h1>Money Story</h1><p class="muted">See where the money went, ask plain questions, and keep every transaction on this device.</p></header>
 <div class="card privacy"><h2>Private by design</h2><p>Your data stays on this device in this browser. Nothing is uploaded, there is no account, and no statement is sent anywhere. Please do not send bank statements to Muse. Sort codes, account numbers and balances in separate columns are ignored. Transaction descriptions are stored as shown, so remove any sensitive details before importing.</p></div>
 
 <section id="tab-home">
@@ -438,8 +438,8 @@ $("restorePick").addEventListener("change",e=>{const f=e.target.files[0];if(!f)r
  catch(err){alert("That backup file could not be read.");}
 })});
 $("wipeBtn").addEventListener("click",()=>{
- if(confirm("Wipe all spending tracker data from this device")){
-  state={txs:[],rules:{},budgets:{}};localStorage.removeItem(KEY);renderAll();alert("All tracker data has been wiped from this device.");
+ if(confirm("Wipe all Money Story data from this device")){
+  state={txs:[],rules:{},budgets:{}};localStorage.removeItem(KEY);renderAll();alert("All Money Story data has been wiped from this device.");
  }
 });
 renderAll();
