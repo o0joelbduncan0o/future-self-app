@@ -2,7 +2,7 @@ const scope = new URL(self.registration.scope);
 const shell = new URL('./', scope).href;
 const indexPath = new URL('index.html', scope).pathname;
 const prefix = 'spending-tracker-shell:' + scope.href + ':';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const assets = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs']
   .map(path => new URL(path, scope).href));
 
