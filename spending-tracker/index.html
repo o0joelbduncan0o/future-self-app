@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026"><title>Spending Tracker — local only</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1026'/%3E%3Ccircle cx='50' cy='42' r='26' fill='%23ffc440'/%3E%3Ctext x='50' y='55' font-size='34' text-anchor='middle' font-family='Georgia' fill='%237a4a0a' font-weight='bold'%3E%C2%A3%3C/text%3E%3Cpath d='M14 88 L38 68 L56 78 L86 56 L86 88 Z' fill='%235eead4'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#3b2a6b 0,transparent 60%),radial-gradient(700px 450px at -10% 20%,#123a4a 0,transparent 55%),#0b1026;color:#f4f1e8;font-size:18px;line-height:1.45;padding:18px 14px 110px}
+.wrap{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif;font-size:2rem;margin:.2em 0}h2{font-family:Georgia,serif;font-size:1.45rem;margin:.2em 0 .5em}h3{margin:.9em 0 .35em}
+.muted{color:#c9c4b8}.small{font-size:.92rem}.tiny{font-size:.84rem;color:#aaa493}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.hero{background:linear-gradient(145deg,rgba(255,196,64,.18),rgba(94,234,212,.10));border-color:rgba(255,196,64,.35)}
+.privacy{border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.08)}
+button{background:linear-gradient(180deg,#ffd166,#f5a623);color:#3a2403;border:0;border-radius:14px;padding:13px 18px;font-size:1rem;font-weight:700;cursor:pointer;min-height:48px}
+button.secondary{background:rgba(255,255,255,.10);color:#f4f1e8;border:1px solid rgba(255,255,255,.25)}button.danger{background:#7f1d2d;color:#fff}button:active{transform:scale(.98)}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#141a38;color:#fff;font-size:1rem;margin:6px 0 12px}label{font-weight:650}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:rgba(0,0,0,.25);border-radius:16px;padding:14px}.stat b{display:block;font-size:1.5rem}.stat span{color:#c9c4b8;font-size:.9rem}
+.pos{color:#5eead4}.neg{color:#fda4af}.gold{color:#ffd166}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:600;min-height:42px}
+.drop{border:2px dashed rgba(255,209,102,.55);border-radius:16px;padding:20px;text-align:center}.drop.over{background:rgba(255,209,102,.14)}
+.bar-row{display:grid;grid-template-columns:132px 1fr 84px;gap:9px;align-items:center;margin:9px 0}.track{height:16px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#5eead4,#ffd166)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;vertical-align:top}
+.tx-cat{width:auto;padding:7px;margin:0;font-size:.9rem}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,16,38,.96);border-top:1px solid rgba(255,255,255,.16);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;color:#c9c4b8;border-radius:0;font-size:.92rem}.tabs button[aria-selected="true"]{color:#ffd166}
+section[hidden]{display:none}.answer{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);border-radius:16px;padding:16px;min-height:64px}
+.progress{height:14px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.progress div{height:100%;background:#5eead4}.progress div.over{background:#fb7185}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><p class="gold" style="font-weight:800;letter-spacing:.08em">LOCAL ONLY · NO ACCOUNT · NO UPLOAD</p>
+<h1>Spending Tracker</h1><p class="muted">See where the money went, ask plain questions, and keep every transaction on this device.</p></header>
+<div class="card privacy"><h2>Private by design</h2><p>Your data stays on this device in this browser. Nothing is uploaded, there is no account, and no statement is sent anywhere. Please do not send bank statements to Muse. Sort codes, account numbers and balances from a CSV are ignored and are not stored.</p></div>
+
+<section id="tab-home">
+<div class="card hero"><h2>Start here</h2><p class="muted">Try the clearly fictional sample first, or import your own CSV export. Sample data is invented and labelled sample.</p>
+<div class="row"><button id="sampleBtn" type="button">Load fictional sample data</button><button class="secondary" type="button" data-goto="import">Import a CSV</button></div>
+<p class="tiny" id="dataStatus">No data loaded yet.</p></div>
+<div class="card"><h2>Month at a glance</h2>
+<label for="monthPick">Month</label><input type="month" id="monthPick">
+<label for="accountPick">Account</label><select id="accountPick"><option>All</option><option>Main</option><option>Joint</option><option>Savings</option><option>Sample</option></select>
+<div class="grid">
+<div class="stat"><span>Total in</span><b class="pos" id="totalIn">£0.00</b></div>
+<div class="stat"><span>Total out</span><b class="neg" id="totalOut">£0.00</b></div>
+<div class="stat"><span>Net</span><b id="net">£0.00</b></div>
+<div class="stat"><span>Out vs previous month</span><b id="vsPrev">—</b></div></div>
+<h3>Spending by category</h3><div id="donut"></div><div id="catBars"></div>
+<h3>Top shops and merchants</h3><div id="topShops"></div>
+<h3>Daily spend</h3><div id="spark"></div></div>
+</section>
+
+<section id="tab-ask" hidden>
+<div class="card"><h2>Ask about your spending</h2><p class="muted">Answers are worked out locally from data in this app. No AI service and no internet are used.</p>
+<div id="chips"></div><label for="question">Your question</label>
+<input id="question" placeholder="How much did I spend on takeaways this month">
+<button id="askBtn" type="button">Answer locally</button>
+<div class="answer" id="answer" style="margin-top:14px">Load sample data or import a CSV, then ask a question.</div></div>
+<div class="card"><h2>Subscriptions and recurring payments</h2><div id="recurring"></div></div>
+</section>
+
+<section id="tab-import" hidden>
+<div class="card"><h2>Import transactions</h2>
+<label for="importAccount">Label this import as</label><select id="importAccount"><option>Main</option><option>Joint</option><option>Savings</option></select>
+<div class="drop" id="drop"><p><strong>Drop a CSV file here</strong></p><p class="muted small">or choose a file below. Duplicates are skipped on re-import.</p>
+<input type="file" id="filePick" accept=".csv,text/csv"></div>
+<label for="pasteCsv">Or paste CSV text</label>
+<textarea id="pasteCsv" rows="7" placeholder="Transaction Date,Transaction Description,Debit Amount,Credit Amount"></textarea>
+<button id="pasteBtn" type="button">Import pasted CSV</button><p id="importStatus" class="muted"></p></div>
+<div class="card"><h2>How to export from Lloyds</h2>
+<p>Menu names can change, so treat this as a guide and look for export or download wording in your own app.</p>
+<ol><li>Open the Lloyds app or internet banking and sign in there, never through a link in a message.</li>
+<li>Open the account you want, Main or Joint.</li>
+<li>Look for statements, transaction history, export, download, or a share or download icon.</li>
+<li>Choose a date range, ideally the last three months, and choose CSV if offered.</li>
+<li>Save the file on your phone, then come back here and import it with the matching label.</li></ol>
+<p class="muted">If CSV is not offered in the app, internet banking on a computer usually has more statement download options. Add this page to your home screen from your browser menu, usually Add to Home screen or Install app, so it opens like an app and works offline.</p></div>
+</section>
+
+<section id="tab-list" hidden>
+<div class="card"><h2>Transactions</h2>
+<label for="search">Search</label><input id="search" placeholder="Search shop or description">
+<label for="catFilter">Category</label><select id="catFilter"><option value="">All categories</option></select>
+<p class="muted small">Changing a category teaches the app that merchant, so matching transactions update and future imports remember.</p>
+<div id="txList"></div></div>
+<div class="card"><h2>Monthly budgets</h2><p class="muted">Optional. Set a limit for a category and see progress for the chosen month.</p><div id="budgets"></div></div>
+</section>
+
+<section id="tab-data" hidden>
+<div class="card"><h2>Your data controls</h2>
+<div class="row"><button class="secondary" id="exportCsv" type="button">Export categorised CSV</button>
+<button class="secondary" id="backupBtn" type="button">Download backup</button></div>
+<label for="restorePick">Restore backup JSON</label><input type="file" id="restorePick" accept=".json,application/json">
+<button class="danger" id="wipeBtn" type="button">Wipe all data from this device</button>
+<p class="muted small">Wiping removes transactions, learned merchant rules and budgets stored by this app in this browser. It does not affect your bank account.</p></div>
+</section></div>
+
+<nav class="tabs" aria-label="Main">
+<button type="button" data-tab="home" aria-selected="true">Home</button>
+<button type="button" data-tab="ask" aria-selected="false">Ask</button>
+<button type="button" data-tab="import" aria-selected="false">Import</button>
+<button type="button" data-tab="list" aria-selected="false">List</button>
+<button type="button" data-tab="data" aria-selected="false">Data</button></nav>
+<script>
+"use strict";
+const CATS=["Groceries","Takeaway","Energy drinks and snacks","Transport and fuel","Subscriptions","Books and audiobooks","Cinema","Shopping","Bills","Health","Home","Income","Transfers","Other"];
+const RULES=[
+["Energy drinks and snacks",/monster|red bull|relentless|rockstar|energy drink|lucozade|boost energy|chocolate|sweets|crisps|snack/i],
+["Groceries",/tesco|asda|aldi|lidl|sainsbury|morrisons|co-?op|waitrose|iceland|farmfoods|heron foods/i],
+["Takeaway",/mcdonald|kfc|domino|just eat|deliveroo|uber eats|burger king|greggs|subway|pizza|chinese|indian takeaway|fish and chips/i],
+["Subscriptions",/netflix|spotify|amazon prime|disney|youtube|apple\.com|google storage|microsoft|patreon|now tv|paramount/i],
+["Books and audiobooks",/audible|kindle|waterstones|bookshop|books|hive\.co|storytel|libby|xigxag/i],
+["Cinema",/showcase|cineworld|odeon|vue cinema|picturehouse/i],
+["Transport and fuel",/shell|bp |esso|texaco|petrol|diesel|fuel|trainline|northern rail|bus|parking|halfords|kwik fit/i],
+["Bills",/octopus energy|british gas|eon|ovo|yorkshire water|council tax|vodafone|ee |o2 |three|broadband|virgin media|sky |insurance|rent|mortgage/i],
+["Health",/pharmacy|boots|superdrug|dentist|optician|gym|puregym|the gym/i],
+["Shopping",/amazon|ebay|argos|currys|ikea|b&q|wilko|poundland|home bargains|b&m|tk maxx|next |primark/i],
+["Income",/salary|wages|payroll|pension|benefit|tax credit|refund/i],
+["Transfers",/transfer|faster payment|standing order to|payment to .*duncan|savings/i]
+];
+const KEY="spendingTrackerLocalV1";
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{txs:[],rules:{},budgets:{}}}catch(e){return{txs:[],rules:{},budgets:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+const $=id=>document.getElementById(id);
+const money=n=>"£"+Math.abs(n).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=n=>(n<0?"−":"+")+money(n);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function merchantKey(desc){return desc.toLowerCase().replace(/\b\d{2,}.*$/,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().slice(0,40)}
+function categorise(desc,amount){
+ const k=merchantKey(desc); if(state.rules[k])return state.rules[k];
+ for(const [cat,re] of RULES){if(re.test(desc))return cat}
+ return amount>0?"Income":"Other";
+}
+function parseCSV(text){
+ const rows=[];let row=[],cell="",q=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(q){if(c=='"'&&n=='"'){cell+='"';i++}else if(c=='"')q=false;else cell+=c}
+  else if(c=='"')q=true;
+  else if(c==","){row.push(cell);cell=""}
+  else if(c=="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+  else if(c!="\r")cell+=c;
+ }
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(r=>r.some(c=>String(c).trim()!==""));
+}
+function parseDate(s){
+ s=String(s).trim();
+ let m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+ if(m){let y=+m[3];if(y<100)y+=2000;return y+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")}
+ m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m)return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+ const d=new Date(s); return isNaN(d)?null:d.toISOString().slice(0,10);
+}
+function parseAmount(s){
+ if(s===undefined||s===null||String(s).trim()==="")return null;
+ let t=String(s).replace(/[£,\s]/g,"").replace(/^\((.*)\)$/,"-$1");
+ const n=parseFloat(t); return isNaN(n)?null:n;
+}
+function importCSVText(text,account){
+ const rows=parseCSV(text); if(rows.length<2)return{added:0,skipped:0,error:"No transaction rows found."};
+ let hi=rows.findIndex(r=>r.join(" ").toLowerCase().includes("date")&&(r.join(" ").toLowerCase().includes("description")||r.join(" ").toLowerCase().includes("amount")||r.join(" ").toLowerCase().includes("debit")));
+ if(hi<0)hi=0;
+ const head=rows[hi].map(h=>String(h).trim().toLowerCase());
+ const find=(...names)=>{for(const n of names){const i=head.findIndex(h=>h===n||h.includes(n));if(i>=0)return i}return -1};
+ const di=find("transaction date","date"), desci=find("transaction description","description","details","narrative"),
+ debiti=find("debit amount","debit","money out","paid out"), crediti=find("credit amount","credit","money in","paid in"),
+ amti=find("amount","value");
+ if(di<0||desci<0||(debiti<0&&crediti<0&&amti<0))return{added:0,skipped:0,error:"Could not recognise the CSV columns. Expected date, description and debit/credit or amount columns."};
+ const seen=new Set(state.txs.map(t=>[t.date,t.desc.toLowerCase(),t.amount,t.account].join("|")));
+ let added=0,skipped=0;
+ for(const r of rows.slice(hi+1)){
+  const date=parseDate(r[di]), desc=String(r[desci]||"").trim(); if(!date||!desc){skipped++;continue}
+  let amount=null;
+  if(debiti>=0||crediti>=0){const d=parseAmount(r[debiti]),c=parseAmount(r[crediti]);amount=(c||0)-Math.abs(d||0);if(d===null&&c===null)amount=null}
+  else amount=parseAmount(r[amti]);
+  if(amount===null||amount===0){skipped++;continue}
+  const key=[date,desc.toLowerCase(),amount,account].join("|");
+  if(seen.has(key)){skipped++;continue} seen.add(key);
+  state.txs.push({id:Date.now()+"-"+Math.random().toString(16).slice(2),date,desc,amount,account,cat:categorise(desc,amount)});
+  added++;
+ }
+ state.txs.sort((a,b)=>b.date.localeCompare(a.date)); save(); renderAll();
+ return{added,skipped};
+}
+function sampleData(){
+ if(state.txs.some(t=>t.account==="Sample")){alert("Fictional sample data is already loaded.");return}
+ const now=new Date(),txs=[];
+ const shops=[["SAMPLE Tesco Extra","Groceries",42],["SAMPLE Aldi","Groceries",31],["SAMPLE Co-op","Groceries",14],
+ ["SAMPLE McDonalds","Takeaway",11],["SAMPLE Just Eat","Takeaway",24],["SAMPLE Greggs","Takeaway",6],
+ ["SAMPLE Monster Energy and snacks","Energy drinks and snacks",4],["SAMPLE Red Bull","Energy drinks and snacks",3],
+ ["SAMPLE Shell Petrol","Transport and fuel",38],["SAMPLE Trainline","Transport and fuel",16],
+ ["SAMPLE Netflix","Subscriptions",10.99],["SAMPLE Spotify","Subscriptions",11.99],["SAMPLE Amazon Prime","Subscriptions",8.99],
+ ["SAMPLE Audible","Books and audiobooks",7.99],["SAMPLE Waterstones","Books and audiobooks",18],
+ ["SAMPLE Showcase Cinema","Cinema",22],["SAMPLE Amazon","Shopping",27],["SAMPLE Argos","Shopping",35],
+ ["SAMPLE Octopus Energy","Bills",86],["SAMPLE Yorkshire Water","Bills",34],["SAMPLE Vodafone","Bills",21]];
+ for(let mo=2;mo>=0;mo--){
+  const base=new Date(now.getFullYear(),now.getMonth()-mo,1);
+  const ym=base.toISOString().slice(0,7);
+  txs.push({date:ym+"-01",desc:"SAMPLE Salary from Example Employer",amount:1450,cat:"Income"});
+  txs.push({date:ym+"-02",desc:"SAMPLE Transfer to savings",amount:-100,cat:"Transfers"});
+  shops.forEach((s,i)=>{
+   const times=(s[1]==="Groceries"||s[1]==="Energy drinks and snacks")?4:(s[1]==="Takeaway"?3:1);
+   for(let k=0;k<times;k++){
+    const day=String(3+((i*3+k*6)%25)).padStart(2,"0");
+    const amt=-(s[2]*(0.85+((i+k+mo)%5)*0.09));
+    txs.push({date:ym+"-"+day,desc:s[0],amount:Math.round(amt*100)/100,cat:s[1]});
+   }
+  });
+ }
+ txs.forEach(t=>state.txs.push({id:"sample-"+Math.random().toString(16).slice(2),account:"Sample",...t}));
+ state.txs.sort((a,b)=>b.date.localeCompare(a.date)); save();
+ $("monthPick").value=now.toISOString().slice(0,7); $("accountPick").value="Sample"; renderAll();
+ $("dataStatus").textContent="Fictional sample data loaded. It is invented, labelled Sample, and can be wiped in Data.";
+}
+
+function monthTxs(offset=0){
+ const v=$("monthPick").value||new Date().toISOString().slice(0,7);
+ const [y,m]=v.split("-").map(Number); const d=new Date(y,m-1+offset,1);
+ const ym=d.toISOString().slice(0,7), acc=$("accountPick").value;
+ return state.txs.filter(t=>t.date.startsWith(ym)&&(acc==="All"||t.account===acc));
+}
+function sumOut(txs,cat){return txs.filter(t=>t.amount<0&&(!cat||t.cat===cat)).reduce((a,t)=>a-t.amount,0)}
+function byCat(txs){const o={};txs.filter(t=>t.amount<0).forEach(t=>o[t.cat]=(o[t.cat]||0)-t.amount);return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+function byMerchant(txs){const o={};txs.filter(t=>t.amount<0).forEach(t=>{const k=t.desc.replace(/^SAMPLE /,"");o[k]=(o[k]||0)-t.amount});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+const COLORS=["#ffd166","#5eead4","#a78bfa","#fb7185","#60a5fa","#34d399","#f59e0b","#f472b6","#94a3b8","#facc15","#2dd4bf","#c084fc","#f87171","#a3a380"];
+function donut(cats){
+ const total=cats.reduce((a,c)=>a+c[1],0); if(!total)return "<p class='muted'>No spending in this month yet.</p>";
+ let a=-Math.PI/2,paths="";
+ cats.forEach((c,i)=>{const frac=c[1]/total,a2=a+frac*Math.PI*2;
+  const x1=100+78*Math.cos(a),y1=100+78*Math.sin(a),x2=100+78*Math.cos(a2),y2=100+78*Math.sin(a2);
+  paths+=`<path d="M100 100 L${x1} ${y1} A78 78 0 ${frac>.5?1:0} 1 ${x2} ${y2} Z" fill="${COLORS[i%COLORS.length]}"><title>${esc(c[0])} ${money(c[1])}</title></path>`;a=a2});
+ return `<svg viewBox="0 0 200 200" style="width:190px;max-width:70%;display:block;margin:auto" role="img" aria-label="Spending by category chart">${paths}<circle cx="100" cy="100" r="43" fill="#141a38"/><text x="100" y="96" text-anchor="middle" fill="#fff" font-size="15">Out</text><text x="100" y="117" text-anchor="middle" fill="#ffd166" font-size="16" font-weight="bold">${money(total)}</text></svg>`;
+}
+function spark(txs){
+ const days={};txs.filter(t=>t.amount<0).forEach(t=>{const d=+t.date.slice(8);days[d]=(days[d]||0)-t.amount});
+ const vals=Array.from({length:31},(_,i)=>days[i+1]||0),max=Math.max(...vals,1);
+ const pts=vals.map((v,i)=>(i*10)+","+(58-v/max*52)).join(" ");
+ return `<svg viewBox="0 0 300 64" style="width:100%" role="img" aria-label="Daily spend chart"><polyline points="${pts}" fill="none" stroke="#5eead4" stroke-width="3"/></svg><p class="tiny">Each point is a day of the month. Highest day ${money(max)}.</p>`;
+}
+function renderDashboard(){
+ const txs=monthTxs(),prev=monthTxs(-1);
+ const tin=txs.filter(t=>t.amount>0).reduce((a,t)=>a+t.amount,0),tout=sumOut(txs),pout=sumOut(prev);
+ $("totalIn").textContent=money(tin);$("totalOut").textContent=money(tout);
+ $("net").textContent=signed(tin-tout);$("net").className=tin-tout>=0?"pos":"neg";
+ $("vsPrev").textContent=pout?((tout>=pout?"+":"−")+money(Math.abs(tout-pout))):"—";
+ const cats=byCat(txs);$("donut").innerHTML=donut(cats);
+ $("catBars").innerHTML=cats.length?cats.map((c,i)=>`<div class="bar-row"><span>${esc(c[0])}</span><div class="track"><div class="fill" style="width:${Math.round(c[1]/cats[0][1]*100)}%;background:${COLORS[i%COLORS.length]}"></div></div><b>${money(c[1])}</b></div>`).join(""):"";
+ const shops=byMerchant(txs).slice(0,5);
+ $("topShops").innerHTML=shops.length?"<table>"+shops.map(s=>`<tr><td>${esc(s[0])}</td><td style="text-align:right"><b>${money(s[1])}</b></td></tr>`).join("")+"</table>":"<p class='muted'>Nothing yet.</p>";
+ $("spark").innerHTML=spark(txs);
+ $("dataStatus").textContent=state.txs.length?state.txs.length+" transactions stored on this device.":"No data loaded yet.";
+}
+function recurringList(){
+ const groups={};
+ state.txs.filter(t=>t.amount<0).forEach(t=>{const k=merchantKey(t.desc);(groups[k]=groups[k]||[]).push(t)});
+ return Object.values(groups).filter(g=>{
+  const months=new Set(g.map(t=>t.date.slice(0,7))); if(months.size<2)return false;
+  const amts=g.map(t=>-t.amount),avg=amts.reduce((a,b)=>a+b,0)/amts.length;
+  return amts.every(a=>Math.abs(a-avg)<=Math.max(2,avg*.25));
+ }).map(g=>{const avg=g.reduce((a,t)=>a-t.amount,0)/g.length;return{name:g[0].desc.replace(/^SAMPLE /,""),avg,count:g.length,cat:g[0].cat}}).sort((a,b)=>b.avg-a.avg);
+}
+function renderRecurring(){
+ const r=recurringList();
+ $("recurring").innerHTML=r.length?"<table><tr><th>Payment</th><th>Monthly</th><th>Yearly</th></tr>"+r.map(x=>`<tr><td>${esc(x.name)}<br><span class="tiny">${esc(x.cat)} · seen ${x.count} times</span></td><td>${money(x.avg)}</td><td>${money(x.avg*12)}</td></tr>`).join("")+`</table><p><strong>Estimated recurring total ${money(r.reduce((a,x)=>a+x.avg,0))} a month, ${money(r.reduce((a,x)=>a+x.avg*12,0))} a year.</strong></p>`
+ :"<p class='muted'>No recurring payments detected yet. Import at least two months and similar monthly payments will appear here.</p>";
+}
+function answerQuestion(qRaw){
+ const q=qRaw.toLowerCase(),txs=monthTxs(),prev=monthTxs(-1);
+ const tout=sumOut(txs),tin=txs.filter(t=>t.amount>0).reduce((a,t)=>a+t.amount,0);
+ if(!state.txs.length)return "There is no data in the app yet. Load the fictional sample or import a CSV first.";
+ const catMatch=CATS.find(c=>q.includes(c.toLowerCase().split(" ")[0])&&c!=="Other");
+ if(/subscription|recurring/.test(q)){const r=recurringList();return r.length?`I found ${r.length} recurring payments. They add up to about ${money(r.reduce((a,x)=>a+x.avg,0))} a month, or ${money(r.reduce((a,x)=>a+x.avg*12,0))} a year. The biggest is ${r[0].name} at about ${money(r[0].avg)} a month.`:"I cannot see recurring payments yet. Two or more months of data helps."}
+ if(/energy|snack|sweet/.test(q)){const v=sumOut(txs,"Energy drinks and snacks");return `Energy drinks and snacks came to ${money(v)} in the chosen month. That is about ${money(v/4.33)} a week.`}
+ if(/takeaway|take away|fast food/.test(q)){const v=sumOut(txs,"Takeaway");return `Takeaways came to ${money(v)} in the chosen month, across ${txs.filter(t=>t.cat==="Takeaway"&&t.amount<0).length} payments.`}
+ if(/top|shops|merchants|where.*most/.test(q)){const s=byMerchant(txs).slice(0,5);return s.length?"Your top shops were "+s.map(x=>x[0]+" at "+money(x[1])).join(", ")+".":"No spending found for that month."}
+ if(/compare|last month|previous/.test(q)){const p=sumOut(prev);return p?`You spent ${money(tout)} in the chosen month and ${money(p)} the month before. That is ${money(Math.abs(tout-p))} ${tout>=p?"more":"less"}.`:`You spent ${money(tout)} in the chosen month. There is no previous month data to compare with.`}
+ if(/biggest|largest/.test(q)){const t=[...txs].filter(x=>x.amount<0).sort((a,b)=>a.amount-b.amount)[0];return t?`Your biggest single spend was ${money(-t.amount)} at ${t.desc.replace(/^SAMPLE /,"")} on ${t.date}.`:"No spending found for that month."}
+ if(/income|earn|in vs|versus/.test(q))return `Money in was ${money(tin)} and money out was ${money(tout)}, leaving a net of ${signed(tin-tout)} for the chosen month.`;
+ if(/average|per day|daily/.test(q))return `Average spending was ${money(tout/30)} a day across the chosen month, based on ${money(tout)} total out.`;
+ if(/weekend|weekday/.test(q)){let we=0,wd=0;txs.filter(t=>t.amount<0).forEach(t=>{const d=new Date(t.date+"T12:00").getDay();if(d===0||d===6)we-=t.amount;else wd-=t.amount});return `Weekend spending was ${money(we)} and weekday spending was ${money(wd)} in the chosen month.`}
+ if(catMatch){const v=sumOut(txs,catMatch);return `${catMatch} came to ${money(v)} in the chosen month.`}
+ const cats=byCat(txs);
+ return cats.length?`In the chosen month, ${money(tout)} went out. The biggest areas were `+cats.slice(0,4).map(c=>c[0].toLowerCase()+" at "+money(c[1])).join(", ")+".":"No spending found for that month. Try another month or account filter.";
+}
+const QUESTIONS=["Where did my money go this month","How much on takeaways","What subscriptions am I paying","Top 5 shops","Compare this month to last month","Biggest single spend","How much on energy drinks and snacks","Income vs spending","Average daily spend","Weekend vs weekday spending","Recurring payments"];
+
+function renderList(){
+ const q=$("search").value.toLowerCase(),cf=$("catFilter").value,acc=$("accountPick").value;
+ const txs=state.txs.filter(t=>(!q||t.desc.toLowerCase().includes(q))&&(!cf||t.cat===cf)&&(acc==="All"||t.account===acc)).slice(0,300);
+ $("txList").innerHTML=txs.length?"<table><tr><th>Date</th><th>Description</th><th>Amount</th><th>Category</th></tr>"+
+ txs.map(t=>`<tr><td>${t.date}<br><span class="tiny">${esc(t.account)}</span></td><td>${esc(t.desc)}</td><td class="${t.amount<0?"neg":"pos"}"><b>${signed(t.amount)}</b></td><td><select class="tx-cat" data-id="${t.id}" aria-label="Category">${CATS.map(c=>`<option ${c===t.cat?"selected":""}>${c}</option>`).join("")}</select></td></tr>`).join("")+"</table>"
+ :"<p class='muted'>No transactions match.</p>";
+ document.querySelectorAll(".tx-cat").forEach(sel=>sel.addEventListener("change",()=>{
+  const tx=state.txs.find(t=>t.id===sel.dataset.id); if(!tx)return;
+  const k=merchantKey(tx.desc); state.rules[k]=sel.value;
+  state.txs.forEach(t=>{if(merchantKey(t.desc)===k)t.cat=sel.value});
+  save();renderAll();
+ }));
+}
+function renderBudgets(){
+ const txs=monthTxs();
+ $("budgets").innerHTML=CATS.filter(c=>!["Income","Transfers"].includes(c)).map(c=>{
+  const spent=sumOut(txs,c),limit=state.budgets[c]||"";
+  const pct=limit?Math.min(100,spent/limit*100):0;
+  return `<div style="margin:14px 0"><label>${c} budget £</label>
+  <input type="number" min="0" step="1" inputmode="decimal" data-budget="${c}" value="${limit}" placeholder="No limit">
+  ${limit?`<div class="progress"><div class="${spent>limit?"over":""}" style="width:${pct}%"></div></div><p class="small">${money(spent)} spent of ${money(+limit)}. ${spent>limit?money(spent-limit)+" over.":money(limit-spent)+" left."}</p>`:`<p class="small muted">${money(spent)} spent this month.</p>`}</div>`;
+ }).join("");
+ document.querySelectorAll("[data-budget]").forEach(inp=>inp.addEventListener("change",()=>{
+  const v=parseFloat(inp.value); if(v>0)state.budgets[inp.dataset.budget]=v;else delete state.budgets[inp.dataset.budget];
+  save();renderBudgets();
+ }));
+}
+function renderAll(){renderDashboard();renderRecurring();renderList();renderBudgets()}
+function download(name,text,type){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+}
+function showTab(name){
+ document.querySelectorAll("section[id^=tab-]").forEach(s=>s.hidden=s.id!=="tab-"+name);
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto)));
+$("monthPick").value=new Date().toISOString().slice(0,7);
+$("catFilter").innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
+$("chips").innerHTML=QUESTIONS.map(q=>`<button type="button" class="chip">${q}</button>`).join("");
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{$("question").value=c.textContent;$("answer").textContent=answerQuestion(c.textContent)}));
+$("askBtn").addEventListener("click",()=>{$("answer").textContent=answerQuestion($("question").value)});
+$("question").addEventListener("keydown",e=>{if(e.key==="Enter")$("askBtn").click()});
+$("sampleBtn").addEventListener("click",sampleData);
+$("monthPick").addEventListener("change",renderAll);$("accountPick").addEventListener("change",renderAll);
+$("search").addEventListener("input",renderList);$("catFilter").addEventListener("change",renderList);
+function handleImport(text){
+ const r=importCSVText(text,$("importAccount").value);
+ $("importStatus").textContent=r.error?r.error:`Imported ${r.added} transactions. Skipped ${r.skipped} duplicates or unreadable rows. Sort codes, account numbers and balances were ignored.`;
+ if(r.added)showTab("home");
+}
+$("pasteBtn").addEventListener("click",()=>handleImport($("pasteCsv").value));
+$("filePick").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(handleImport)});
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(handleImport)});
+$("exportCsv").addEventListener("click",()=>{
+ const csv="Date,Description,Amount,Category,Account\n"+state.txs.map(t=>[t.date,'"'+t.desc.replace(/"/g,'""')+'"',t.amount.toFixed(2),t.cat,t.account].join(",")).join("\n");
+ download("spending-tracker-export.csv",csv,"text/csv");
+});
+$("backupBtn").addEventListener("click",()=>download("spending-tracker-backup.json",JSON.stringify(state,null,2),"application/json"));
+$("restorePick").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+ try{const s=JSON.parse(t);if(!Array.isArray(s.txs))throw new Error("bad");state={txs:s.txs,rules:s.rules||{},budgets:s.budgets||{}};save();renderAll();alert("Backup restored on this device.");}
+ catch(err){alert("That backup file could not be read.");}
+})});
+$("wipeBtn").addEventListener("click",()=>{
+ if(confirm("Wipe all spending tracker data from this device")){
+  state={txs:[],rules:{},budgets:{}};localStorage.removeItem(KEY);renderAll();alert("All tracker data has been wiped from this device.");
+ }
+});
+renderAll();
+</script></body></html>
