@@ -30,11 +30,11 @@ section[hidden]{display:none}.answer{background:rgba(255,209,102,.12);border:1px
 </style></head><body><div class="wrap">
 <header><p class="gold" style="font-weight:800;letter-spacing:.08em">LOCAL ONLY · NO ACCOUNT · NO UPLOAD</p>
 <h1>Spending Tracker</h1><p class="muted">See where the money went, ask plain questions, and keep every transaction on this device.</p></header>
-<div class="card privacy"><h2>Private by design</h2><p>Your data stays on this device in this browser. Nothing is uploaded, there is no account, and no statement is sent anywhere. Please do not send bank statements to Muse. Sort codes, account numbers and balances from a CSV are ignored and are not stored.</p></div>
+<div class="card privacy"><h2>Private by design</h2><p>Your data stays on this device in this browser. Nothing is uploaded, there is no account, and no statement is sent anywhere. Please do not send bank statements to Muse. Sort codes, account numbers and balances in separate columns are ignored. Transaction descriptions are stored as shown, so remove any sensitive details before importing.</p></div>
 
 <section id="tab-home">
-<div class="card hero"><h2>Start here</h2><p class="muted">Try the clearly fictional sample first, or import your own CSV export. Sample data is invented and labelled sample.</p>
-<div class="row"><button id="sampleBtn" type="button">Load fictional sample data</button><button class="secondary" type="button" data-goto="import">Import a CSV</button></div>
+<div class="card hero"><h2>Start here</h2><p class="muted">Try the clearly fictional sample first, or import your own CSV or PDF statement. Sample data is invented and labelled sample.</p>
+<div class="row"><button id="sampleBtn" type="button">Load fictional sample data</button><button class="secondary" type="button" data-goto="import">Import transactions</button></div>
 <p class="tiny" id="dataStatus">No data loaded yet.</p></div>
 <div class="card"><h2>Month at a glance</h2>
 <label for="monthPick">Month</label><input type="month" id="monthPick">
@@ -61,8 +61,10 @@ section[hidden]{display:none}.answer{background:rgba(255,209,102,.12);border:1px
 <section id="tab-import" hidden>
 <div class="card"><h2>Import transactions</h2>
 <label for="importAccount">Label this import as</label><select id="importAccount"><option>Main</option><option>Joint</option><option>Savings</option></select>
-<div class="drop" id="drop"><p><strong>Drop a CSV file here</strong></p><p class="muted small">or choose a file below. Duplicates are skipped on re-import.</p>
-<input type="file" id="filePick" accept=".csv,text/csv"></div>
+<div class="drop" id="drop"><p><strong>Drop a CSV or PDF file here</strong></p><p class="muted small">or choose a file below. Duplicates are skipped on re-import.</p>
+<input type="file" id="filePick" accept=".csv,text/csv,.pdf,application/pdf"></div>
+<p class="muted small">PDFs are read on this device. Text-based statements work best; scanned or password-protected PDFs may not work. Check every entry before importing.</p>
+<div id="pdfReview" hidden><h3>Check PDF transactions</h3><p class="muted small">Check dates, descriptions and amounts. Use a minus sign for money out and a plus sign for money in. Uncheck anything you don't want.</p><p id="pdfSummary" class="muted"></p><div id="pdfRows"></div><button id="pdfImport" type="button">Import selected transactions</button> <button id="pdfCancel" type="button" class="secondary">Cancel</button></div>
 <label for="pasteCsv">Or paste CSV text</label>
 <textarea id="pasteCsv" rows="7" placeholder="Transaction Date,Transaction Description,Debit Amount,Credit Amount"></textarea>
 <button id="pasteBtn" type="button">Import pasted CSV</button><p id="importStatus" class="muted"></p></div>
@@ -336,11 +338,90 @@ function handleImport(text){
  if(r.added)showTab("home");
 }
 $("pasteBtn").addEventListener("click",()=>handleImport($("pasteCsv").value));
-$("filePick").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(handleImport)});
+$("filePick").addEventListener("change",e=>{const f=e.target.files[0];if(f)handleFile(f); e.target.value=""});
 const drop=$("drop");
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
-drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(handleImport)});
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+// Statements are parsed in this browser only; nothing is sent to a server.
+async function handleFile(file){
+ if(/\.pdf$/i.test(file.name)||file.type==='application/pdf') return readStatementPDF(file);
+ if(/\.csv$/i.test(file.name)||file.type==='text/csv') { try{handleImport(await file.text())}catch(e){$("importStatus").textContent="Could not read that file."} return; }
+ $("importStatus").textContent="Please choose a CSV or PDF file.";
+}
+function statementRows(items){
+ // Rebuild visible rows using PDF text coordinates, rather than PDF extraction order.
+ const lines=[];
+ for(const it of items){if(!it.str || !it.str.trim())continue; const y=it.transform[5],x=it.transform[4];
+  let line=lines.find(l=>Math.abs(l.y-y)<2.5);if(!line){line={y,items:[]};lines.push(line)}
+  line.items.push({s:it.str.trim(),x,right:x+(it.width||0)});
+ }
+ lines.sort((a,b)=>b.y-a.y);for(const l of lines)l.items.sort((a,b)=>a.x-b.x);return lines;
+}
+function parseStatementLines(lines){
+ let cols=null, result=[],unreadable=0;
+ const dateRe=/^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{1,2}-\d{1,2})\b/;
+ const amtRe=/^-?£?\s*[\d,]+\.\d{2}(?:\s*(?:CR|DR))?$/i;
+ for(const l of lines){
+  const joined=l.items.map(i=>i.s).join(' ');
+  // Column labels are often split into multiple PDF text items.
+  const labels=[];
+  for(let i=0;i<l.items.length;i++)for(let n=1;n<=3&&i+n<=l.items.length;n++){
+   const text=l.items.slice(i,i+n).map(t=>t.s).join(' ').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+   let kind=/^(money out|paid out|payments out|debit|withdrawals?)$/.test(text)?'out':/^(money in|paid in|payments in|credit|deposits?)$/.test(text)?'in':/^(balance|running balance)$/.test(text)?'balance':null;
+   if(kind)labels.push({kind,x:(l.items[i].x+l.items[i+n-1].right)/2});
+  }
+  if(labels.some(x=>x.kind==='out')&&labels.some(x=>x.kind==='in')){cols=labels.filter((x,i,a)=>a.findIndex(y=>y.kind===x.kind)===i);continue}
+  const m=joined.match(dateRe);if(!m)continue;
+  const date=parseDate(m[1]);if(!date){unreadable++;continue}
+  const candidates=l.items.filter(t=>amtRe.test(t.s));
+  let amount=null, transaction=null;
+  if(cols&&candidates.length){
+   for(const c of candidates){const center=(c.x+c.right)/2;const nearest=cols.reduce((a,b)=>Math.abs(b.x-center)<Math.abs(a.x-center)?b:a);
+    if(nearest.kind==='out'||nearest.kind==='in') {if(transaction){transaction=null;break} transaction=c;amount=Math.abs(parseAmount(c.s))*(nearest.kind==='out'?-1:1)}
+   }
+  } else if(candidates.length===1&&(/^-/.test(candidates[0].s)||/\b(?:CR|DR)$/i.test(candidates[0].s))){
+   transaction=candidates[0];amount=Math.abs(parseAmount(transaction.s))*( /-|DR$/i.test(transaction.s)?-1:1);
+  }
+  if(!transaction||!Number.isFinite(amount)||amount===0){unreadable++;continue}
+  // Use the text between date and first numeric money column, never the balance.
+  const cut=cols?Math.min(...cols.map(c=>c.x)):transaction.x;
+  let desc=l.items.filter(t=>t.x<cut && t!==transaction).map(t=>t.s).join(' ').replace(dateRe,'').trim();
+  if(!desc){unreadable++;continue}
+  result.push({date,desc,amount});
+ }
+ return {result,unreadable,hasColumns:!!cols};
+}
+async function readStatementPDF(file){
+ $("pdfReview").hidden=true;$("importStatus").textContent="Reading PDF on this device…";
+ try{
+  const pdfjs=await import('./vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
+  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  let all=[],skipped=0,anyText=false;
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n), content=await page.getTextContent();if(content.items.some(i=>i.str&&i.str.trim()))anyText=true;
+   const parsed=parseStatementLines(statementRows(content.items));all.push(...parsed.result);skipped+=parsed.unreadable;
+  }
+  await pdf.destroy();
+  if(!all.length){$("importStatus").textContent=anyText?"No transactions could be recognised in this PDF. Statement layouts vary; try a CSV export instead.":"This PDF contains no readable text. Scanned statements aren't supported; try a text-based PDF or CSV.";return}
+  $("pdfRows").innerHTML=all.map((t,i)=>`<div class="card pdf-entry"><label><input type="checkbox" checked style="width:auto" aria-label="Include transaction ${i+1}"> Include transaction ${i+1}</label><label>Date<input type="date" class="pdf-date" value="${esc(t.date)}"></label><label>Description<input class="pdf-desc" value="${esc(t.desc)}"></label><label>Amount (£)<input type="number" class="pdf-amount" step="0.01" value="${t.amount.toFixed(2)}"></label></div>`).join('');
+  $("pdfSummary").textContent=`Found ${all.length} possible transactions. ${skipped} dated row(s) could not be read. Other rows may also have been missed, so compare with your statement.`;
+  $("pdfReview").hidden=false;$("importStatus").textContent="Review the results before importing. No data has been changed yet.";
+ }catch(e){console.warn('PDF import:',e);$("importStatus").textContent=e&&e.name==='PasswordException'?"This PDF is password-protected. Please use an unlocked PDF or a CSV export.":"Could not read this PDF. Try a text-based PDF or CSV export."}
+}
+$("pdfCancel").addEventListener('click',()=>{$("pdfReview").hidden=true;$("pdfRows").textContent='';$("importStatus").textContent='PDF import cancelled; nothing was changed.'});
+$("pdfImport").addEventListener('click',()=>{
+ const entries=[...document.querySelectorAll('.pdf-entry')].filter(row=>row.querySelector('input[type=checkbox]').checked);
+ if(!entries.length){$("importStatus").textContent='Select at least one transaction.';return}
+ const rows=entries.map(row=>({date:row.querySelector('.pdf-date').value,desc:row.querySelector('.pdf-desc').value.trim(),amount:Number(row.querySelector('.pdf-amount').value)}));
+ if(rows.some(t=>!t.date||!t.desc||!Number.isFinite(t.amount)||t.amount===0)){ $("importStatus").textContent='Please check that each selected entry has a date, description and non-zero amount.';return }
+ // Reuse the existing duplicate detection, categorisation and storage path.
+ const quote=x=>'"'+String(x).replace(/"/g,'""')+'"';
+ const csv='Date,Description,Amount\n'+rows.map(t=>[t.date,quote(t.desc),t.amount].join(',')).join('\n');
+ const r=importCSVText(csv,$("importAccount").value);
+ $("pdfReview").hidden=true;$("pdfRows").textContent='';
+ $("importStatus").textContent=r.error||`Imported ${r.added} transactions. Skipped ${r.skipped} duplicates or unreadable rows.`;
+});
 $("exportCsv").addEventListener("click",()=>{
  const csv="Date,Description,Amount,Category,Account\n"+state.txs.map(t=>[t.date,'"'+t.desc.replace(/"/g,'""')+'"',t.amount.toFixed(2),t.cat,t.account].join(",")).join("\n");
  download("spending-tracker-export.csv",csv,"text/csv");
