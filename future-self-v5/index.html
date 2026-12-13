@@ -254,6 +254,7 @@
 </head>
 <body>
 <main class="wrap">
+  <button class="btn ghost block" id="askAboutBtn" type="button" style="margin-bottom:14px">Ask about this</button>
 
   <!-- TODAY -->
   <section class="panel active" id="panel-today" aria-label="Today">
@@ -492,6 +493,19 @@
     <p id="revealText" style="font-weight:800;font-size:1.1rem">Pricing your avoidance</p>
     <p class="muted small" id="revealSub" style="margin-top:6px"></p>
     <button class="btn gold block" id="revealClose" type="button" style="margin-top:20px" disabled>Lock it in</button>
+  </div>
+</div>
+
+<div class="overlay" id="askOverlay" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="reveal" style="max-height:85vh;overflow:auto;text-align:left">
+    <h2 id="askTitle">Ask about this</h2>
+    <p class="muted small" style="margin-top:8px">Edit this message before sharing it with an assistant. Your saved progress is not included automatically.</p>
+    <label for="askPreview">Message to share</label>
+    <textarea id="askPreview" style="min-height:200px" aria-describedby="askStatus"></textarea>
+    <p class="tiny" id="askStatus" role="status" aria-live="polite" style="margin-top:8px">Choose Share to open your phone’s share menu, or Copy to paste it yourself.</p>
+    <button class="btn block" id="askShare" type="button" style="margin-top:12px">Share</button>
+    <button class="btn ghost block" id="askCopy" type="button" style="margin-top:9px">Copy message</button>
+    <button class="btn ghost block" id="askClose" type="button" style="margin-top:9px">Close</button>
   </div>
 </div>
 
@@ -1007,6 +1021,46 @@ function renderFuture(){
   });
   document.getElementById("logList").innerHTML = html;
 }
+
+/* ---------- Ask about this: preview first; never read saved personal data ---------- */
+var askGuides = {
+  today: "Today shows tokens and lets me claim completed tasks. Four bottles of water earn one token; the token-worthy list includes daily, weekly and monthly tasks. Reading or listening to an audiobook for at least 30 minutes earns one token once a day. The monthly spending check earns one token after uploading and reviewing spending.",
+  price: "Price It prices a task I have been putting off. A quote locks for 48 hours; an expired quote makes the same task worth one token less next time. The app also has a verdict for something I have already done.",
+  rewards: "Rewards has a mystery vault, rewards shop and vouchers. The vault opens once after earning three tokens in a day; vouchers can expire.",
+  future: "Future shows goal progress and recent activity, settings, and backup export and import. My progress is stored on this device."
+};
+var askOverlay = document.getElementById("askOverlay");
+var askPreview = document.getElementById("askPreview");
+var askStatus = document.getElementById("askStatus");
+var askButton = document.getElementById("askAboutBtn");
+askButton.addEventListener("click", function(){
+  var selected = document.querySelector('.tab[aria-selected="true"]');
+  var tab = selected ? selected.getAttribute("data-tab") : "today";
+  var names = {today:"Today",price:"Price It",rewards:"Rewards",future:"Future"};
+  askPreview.value = "I have a question about Future Self, on the " + (names[tab] || "Today") + " tab.\n\n" + (askGuides[tab] || askGuides.today) + "\n\nMy question: ";
+  askStatus.textContent = "Choose Share to open your phone’s share menu, or Copy to paste it yourself.";
+  askOverlay.classList.add("show");
+  askPreview.focus();
+  askPreview.setSelectionRange(askPreview.value.length, askPreview.value.length);
+});
+document.getElementById("askClose").addEventListener("click", function(){
+  askOverlay.classList.remove("show"); askButton.focus();
+});
+document.getElementById("askShare").addEventListener("click", async function(){
+  if (!navigator.share){ askStatus.textContent = "Sharing is not available here. Use Copy message and paste it into your assistant."; return; }
+  try { await navigator.share({text:askPreview.value}); askStatus.textContent = "Share menu closed. You can also copy the message."; }
+  catch(e){ askStatus.textContent = e && e.name === "AbortError" ? "Nothing shared. You can try again or copy the message." : "Could not open the share menu. Use Copy message and paste it into your assistant."; }
+});
+document.getElementById("askCopy").addEventListener("click", async function(){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(askPreview.value);
+    else { askPreview.focus(); askPreview.select(); if (!document.execCommand("copy")) throw new Error("Copy unavailable"); }
+    askStatus.textContent = "Copied. Open your assistant and paste the message there.";
+  } catch(e) { askPreview.focus(); askPreview.select(); askStatus.textContent = "Select the message above and copy it, then paste it into your assistant."; }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && askOverlay.classList.contains("show")) document.getElementById("askClose").click();
+});
 
 /* ---------- actions ---------- */
 document.querySelectorAll(".tab").forEach(function(tab){
